@@ -1,0 +1,12 @@
+# Replace the domains with yours and point their DNS A records at this server. Caddy gets HTTPS certificates automatically.
+yourstore.pk, www.yourstore.pk {
+	encode zstd gzip
+	reverse_proxy shop:3000
+}
+admin.yourstore.pk {
+	encode zstd gzip
+	reverse_proxy admin:3000
+}
+cams.yourstore.pk {
+	reverse_proxy mediamtx:8889
+}

@@ -1,0 +1,58 @@
+# Production stack on one server:  docker compose up -d --build
+# Fill in .env first (copy .env.example). Domains are set in deploy/Caddyfile.
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: store
+      POSTGRES_USER: store
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      TZ: Asia/Karachi
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U store -d store"], interval: 5s, retries: 20 }
+
+  migrate:
+    build: { context: ., target: tools }
+    env_file: .env
+    environment: { DATABASE_URL: "postgres://store:${POSTGRES_PASSWORD}@db:5432/store", NODE_ENV: production }
+    depends_on: { db: { condition: service_healthy } }
+    restart: "no"
+
+  shop:
+    build: { context: ., target: runner, args: { APP: shop } }
+    restart: unless-stopped
+    env_file: .env
+    environment: { DATABASE_URL: "postgres://store:${POSTGRES_PASSWORD}@db:5432/store" }
+    depends_on: { migrate: { condition: service_completed_successfully } }
+
+  admin:
+    build: { context: ., target: runner, args: { APP: admin } }
+    restart: unless-stopped
+    env_file: .env
+    environment: { DATABASE_URL: "postgres://store:${POSTGRES_PASSWORD}@db:5432/store" }
+    depends_on: { migrate: { condition: service_completed_successfully } }
+
+  # Resends invoices that did not reach FBR (internet down at a store, FBR slow), every 5 minutes
+  scheduler:
+    image: curlimages/curl:8.11.1
+    restart: unless-stopped
+    env_file: .env
+    entrypoint: ["sh", "-c", "while true; do sleep 300; curl -fsS -X POST -H \"Authorization: Bearer $$CRON_SECRET\" http://admin:3000/api/cron/fbr || true; done"]
+    depends_on: [admin]
+
+  # Camera relay: store boxes publish over the private tunnel, the admin watches with WebRTC
+  mediamtx:
+    image: bluenviron/mediamtx:latest
+    restart: unless-stopped
+    volumes: ["./deploy/mediamtx.yml:/mediamtx.yml:ro"]
+    ports: ["8189:8189/udp"]   # WebRTC media
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    volumes: ["./deploy/Caddyfile:/etc/caddy/Caddyfile:ro", "caddy_data:/data", "caddy_config:/config"]
+    depends_on: [shop, admin]
+
+volumes: { pgdata: {}, caddy_data: {}, caddy_config: {} }

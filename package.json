@@ -1,0 +1,13 @@
+{
+  "name": "store-platform",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "scripts": {
+    "dev": "pnpm -r --parallel --filter \"./apps/**\" dev",
+    "build": "pnpm -r --filter \"./apps/**\" build",
+    "db:push": "pnpm --filter @store/db push",
+    "db:seed": "pnpm --filter @store/db seed",
+    "test": "pnpm --filter @store/core test",
+    "typecheck": "pnpm -r typecheck"
+  }
+}

@@ -1,0 +1,15 @@
+# MediaMTX camera relay. Only the services MediaMTX needs here are switched on.
+logLevel: info
+# Every publish and every view is checked by the admin site (/api/cameras/auth)
+authMethod: http
+authHTTPAddress: http://admin:3000/api/cameras/auth
+rtsp: yes          # store boxes publish here (over the Tailscale/WireGuard tunnel only)
+rtspAddress: :8554
+webrtc: yes        # admins watch here, through Caddy at cams.yourstore.pk
+webrtcAddress: :8889
+webrtcLocalUDPAddress: :8189
+hls: no
+rtmp: no
+srt: no
+paths:
+  all_others:
