@@ -48,7 +48,7 @@ export async function setStoreCookie(v: string) {
 }
 export async function startStaffSession(id: number, role: Role, name: string) {
   const token = await signSession({ sub: String(id), kind: "staff", role, name }, "12h");
-  (await cookies()).set(STAFF_COOKIE, token, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 12 });
+  (await cookies()).set(STAFF_COOKIE, token, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production" && process.env.COOKIE_SECURE !== "false", path: "/", maxAge: 60 * 60 * 12 });
 }
 export async function endStaffSession() { (await cookies()).delete(STAFF_COOKIE); }
 

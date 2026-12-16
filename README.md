@@ -46,6 +46,9 @@ pnpm test                     # installment engine tests
 
 **Change or delete these accounts before going live.**
 
+## Host it on your own laptop
+See [deploy/laptop/GUIDE.md](deploy/laptop/GUIDE.md) for a step-by-step guide (Windows or Ubuntu, Cloudflare Tunnel links, nightly backups to a second drive).
+
 ## Put it on a server (production)
 1. Get a Linux VPS (2 vCPU / 4 GB RAM is enough to start) with Docker installed.
 2. Copy this folder to the server and create `.env` from `.env.example`. Set strong values for `POSTGRES_PASSWORD`, `AUTH_SECRET`, `CRON_SECRET`, `CAMERA_SIGNING_SECRET` and `CAMERA_PUBLISH_PASS` (`openssl rand -hex 32`).

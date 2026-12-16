@@ -1,0 +1,76 @@
+# YourStore on a home laptop / small office server.
+# Run from this folder:  docker compose up -d --build
+# Public links come from Cloudflare Tunnel (no router port-forwarding, free HTTPS).
+#   Quick test links (no account, random address):   docker compose --profile quick up -d
+#   Permanent links on your own domain:               set TUNNEL_TOKEN in .env, then  docker compose --profile tunnel up -d
+name: yourstore
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: store
+      POSTGRES_USER: store
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run the setup-env script first}
+      TZ: Asia/Karachi
+    volumes:
+      - ${DB_DATA_DIR:-dbdata}:/var/lib/postgresql/data
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U store -d store"], interval: 5s, retries: 30 }
+    shm_size: 256mb
+
+  migrate:
+    build: { context: ../.., target: tools }
+    env_file: .env
+    environment: { DATABASE_URL: "postgres://store:${POSTGRES_PASSWORD}@db:5432/store", NODE_ENV: production }
+    depends_on: { db: { condition: service_healthy } }
+    restart: "no"
+
+  shop:
+    build: { context: ../.., target: runner, args: { APP: shop } }
+    restart: unless-stopped
+    env_file: .env
+    environment: { DATABASE_URL: "postgres://store:${POSTGRES_PASSWORD}@db:5432/store" }
+    ports: ["3000:3000"]
+    depends_on: { migrate: { condition: service_completed_successfully } }
+
+  admin:
+    build: { context: ../.., target: runner, args: { APP: admin } }
+    restart: unless-stopped
+    env_file: .env
+    environment: { DATABASE_URL: "postgres://store:${POSTGRES_PASSWORD}@db:5432/store" }
+    ports: ["3001:3000"]
+    depends_on: { migrate: { condition: service_completed_successfully } }
+
+  # Resends invoices that did not reach FBR, every 5 minutes
+  scheduler:
+    image: curlimages/curl:8.11.1
+    restart: unless-stopped
+    env_file: .env
+    entrypoint: ["sh", "-c", "while true; do sleep 300; curl -fsS -X POST -H \"Authorization: Bearer $$CRON_SECRET\" http://admin:3000/api/cron/fbr || true; done"]
+    depends_on: [admin]
+
+  # --- Option A: free quick-test links, no account (address changes every restart) ---
+  tunnel-shop:
+    image: cloudflare/cloudflared:latest
+    profiles: [quick]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate --url http://shop:3000
+    depends_on: [shop]
+  tunnel-admin:
+    image: cloudflare/cloudflared:latest
+    profiles: [quick]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate --url http://admin:3000
+    depends_on: [admin]
+
+  # --- Option B: permanent links on your domain (token from the Cloudflare dashboard) ---
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    profiles: [tunnel]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment: { TUNNEL_TOKEN: "${TUNNEL_TOKEN:-}" }
+    depends_on: [shop, admin]
+
+volumes:
+  dbdata: {}
