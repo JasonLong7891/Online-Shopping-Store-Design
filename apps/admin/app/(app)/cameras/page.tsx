@@ -28,8 +28,8 @@ export default async function Cameras({ searchParams }: { searchParams: Promise<
       <PageHead title="Cameras" sub="Live view · only owners and managers can see this page" />
       <div className="mb-4 flex flex-wrap gap-2">
         {user.stores.map((s) => { const cs = all.filter((c) => c.storeId === s.id); return (
-          <Link key={s.id} href={`/cameras?s=${s.id}`} className={cx("rounded-full px-4 py-2 text-sm font-semibold", pick === s.id ? "bg-blue-100 text-brand-dark" : "bg-white text-ink-2")}>{s.name} · {cs.filter((c) => c.isOnline).length}/{cs.length}{cs.some((c) => !c.isOnline) ? " ⚠" : ""}</Link>); })}
-        {user.stores.length > 1 && <Link href="/cameras?s=all" className={cx("rounded-full px-4 py-2 text-sm font-semibold", pick === "all" ? "bg-blue-100 text-brand-dark" : "bg-white text-ink-2")}>All stores wall ({all.length})</Link>}
+          <Link key={s.id} href={`/cameras?s=${s.id}`} className={cx("rounded-full px-4 py-2 text-sm font-semibold", pick === s.id ? "bg-yellow-50 text-yellow-700 ring-1 ring-yellow-200" : "bg-white text-ink-2")}>{s.name} · {cs.filter((c) => c.isOnline).length}/{cs.length}{cs.some((c) => !c.isOnline) ? " ⚠" : ""}</Link>); })}
+        {user.stores.length > 1 && <Link href="/cameras?s=all" className={cx("rounded-full px-4 py-2 text-sm font-semibold", pick === "all" ? "bg-yellow-50 text-yellow-700 ring-1 ring-yellow-200" : "bg-white text-ink-2")}>All stores wall ({all.length})</Link>}
       </div>
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
         <CameraWall tiles={tiles} demo={!relay} />

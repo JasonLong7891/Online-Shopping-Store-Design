@@ -3,7 +3,9 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import QRCode from "qrcode";
 import { db, sales, saleItems, products, stores, installmentPlans, payments, eq } from "@/lib/db";
+import { ArrowRight, BadgeCheck, CalendarCheck, Check, QrCode, ShoppingBag, User } from "lucide-react";
 import { rs } from "@store/core";
+import { ProductImage } from "@store/ui";
 import { currentCustomer } from "@/lib/session";
 
 export const metadata = { title: "Order receipt" };
@@ -24,37 +26,45 @@ export default async function OrderPage({ params }: { params: Promise<{ invoice:
   const fbr = row.sale.fbrInvoiceNumber;
   const qr = fbr ? await QRCode.toDataURL(fbr, { margin: 1, width: 160 }) : null;
   return (
-    <div className="mx-auto max-w-2xl px-4 py-10">
+    <div className="bg-gray-50"><div className="mx-auto max-w-2xl px-4 pb-16 pt-12">
       <div className="text-center">
-        <div className="mx-auto grid size-16 place-items-center rounded-full bg-green-100 text-3xl">✓</div>
-        <h1 className="mt-3 text-2xl font-extrabold tracking-tight">Thank you, your order is confirmed</h1>
-        <p className="text-mut">Invoice {row.sale.invoiceNumber} · {row.store.name}</p>
+        <div className="mx-auto grid size-16 place-items-center rounded-full bg-gradient-to-br from-yellow-400 to-yellow-600 text-white shadow-lg"><Check className="size-8" strokeWidth={3} /></div>
+        <h1 className="mt-4 text-3xl font-bold tracking-tight text-gray-900">Thank you, your order is confirmed</h1>
+        <p className="mt-1 text-gray-600">Invoice <span className="font-mono font-semibold text-gray-900">{row.sale.invoiceNumber}</span> · {row.store.name}</p>
       </div>
-      <div className="card mt-6 p-6">
-        <ul className="space-y-2 text-sm">
-          {items.map(({ i, p }) => <li key={i.id} className="flex justify-between"><span>{p.image} {p.name} × {i.qty}</span><b className="num">{rs(i.unitPrice * i.qty)}</b></li>)}
+      <div className="card mt-8 overflow-hidden">
+        <div className="flex items-center gap-2 border-b bg-yellow-50 p-4"><ShoppingBag className="size-5 text-yellow-600" /><h2 className="text-lg font-semibold">Your items</h2></div>
+        <div className="p-6">
+        <ul className="divide-y divide-gray-100 text-sm">
+          {items.map(({ i, p }) => (
+            <li key={i.id} className="flex items-center gap-3 py-3 first:pt-0">
+              <ProductImage sku={p.sku} image={p.image} name={p.name} className="size-14 shrink-0" imgClassName="p-1" fallbackSize="text-2xl" />
+              <span className="flex-1 font-medium">{p.name} <span className="text-gray-500">× {i.qty}</span></span><b className="num">{rs(i.unitPrice * i.qty)}</b>
+            </li>
+          ))}
         </ul>
         <div className="mt-4 space-y-1 border-t border-line pt-3 text-sm">
           <div className="flex justify-between"><span className="text-mut">Total (incl. sales tax {rs(row.sale.taxIncluded)})</span><b className="num">{rs(row.sale.total)}</b></div>
           {pays.map((p) => <div key={p.id} className="flex justify-between"><span className="text-mut">Paid ({p.method}{p.kind === "down_payment" ? ", down payment" : ""})</span><span className="num">{rs(p.amount)}</span></div>)}
         </div>
         {plan && (
-          <div className="mt-4 rounded-xl bg-orange-50 p-4 text-sm">
-            <b>Installment plan {plan.planNumber}</b>
+          <div className="mt-4 rounded-xl border border-orange-100 bg-orange-50/70 p-4 text-sm">
+            <b className="inline-flex items-center gap-1.5"><CalendarCheck className="size-4 text-orange-600" />Installment plan {plan.planNumber}</b>
             <p className="text-mut">{rs(plan.monthlyAmount)} per month for {plan.months} months. Your first payment is due one month from today.</p>
-            <Link href="/account" className="mt-2 inline-block font-semibold text-pay">See your schedule →</Link>
+            <Link href="/account" className="mt-2 inline-flex items-center gap-1 font-semibold text-orange-600 hover:text-orange-700">See your schedule<ArrowRight className="size-4" /></Link>
           </div>
         )}
-        <div className="mt-5 flex items-center gap-4 rounded-xl border border-line p-4">
-          {qr ? <img src={qr} alt="FBR invoice QR code" className="size-24" /> : <div className="grid size-24 place-items-center rounded bg-gray-100 text-xs text-mut">QR pending</div>}
+        <div className="mt-5 flex items-center gap-4 rounded-xl border border-gray-100 bg-gray-50 p-4">
+          {qr ? <img src={qr} alt="FBR invoice QR code" className="size-24" /> : <div className="grid size-24 place-items-center rounded-lg bg-white text-gray-300"><QrCode className="size-10" /></div>}
           <div className="text-sm">
-            <b>FBR invoice</b>
+            <b className="inline-flex items-center gap-1.5"><BadgeCheck className="size-4 text-green-600" />FBR invoice</b>
             <p className="font-mono">{fbr ?? "Being reported to FBR…"}</p>
             <p className="text-xs text-mut">Scan with the FBR Tax Asaan app to verify this invoice. POS ID {row.store.fbrPosId}.</p>
           </div>
         </div>
+        </div>
       </div>
-      <div className="mt-6 flex justify-center gap-3"><Link href="/shop" className="btn-ghost">Continue shopping</Link>{me && <Link href="/account" className="btn-dark">My account</Link>}</div>
-    </div>
+      <div className="mt-8 flex justify-center gap-3"><Link href="/shop" className="btn-ghost px-5">Continue shopping</Link>{me && <Link href="/account" className="btn-primary px-5"><User className="size-4" />My account</Link>}</div>
+    </div></div>
   );
 }

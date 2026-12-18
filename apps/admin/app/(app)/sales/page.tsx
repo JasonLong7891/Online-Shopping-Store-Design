@@ -57,14 +57,14 @@ export default async function Sales({ searchParams }: { searchParams: SP }) {
       </div>
       <div className="card mt-5 overflow-x-auto">
         <div className="flex flex-wrap items-center gap-3 p-4"><b>{sp.fbr ? "Invoices waiting for FBR" : "Latest invoices"}</b>
-          <Link href={sp.fbr ? "/sales" : "/sales?fbr=1"} className="text-sm font-semibold text-brand">{sp.fbr ? "Show all" : "Show FBR waiting/failed"}</Link>
+          <Link href={sp.fbr ? "/sales" : "/sales?fbr=1"} className="text-sm font-semibold text-brand-ink">{sp.fbr ? "Show all" : "Show FBR waiting/failed"}</Link>
           {sp.fbr && user.role !== "cashier" && <form action={retryFbr} className="ml-auto"><button className="btn-dark py-2">↻ Retry FBR sync</button></form>}</div>
         <table className="w-full min-w-[900px]"><thead><tr><th className="th">Invoice</th><th className="th">Date</th><th className="th">Store</th><th className="th">Customer</th><th className="th">Channel</th><th className="th">Type</th><th className="th text-right">Total</th><th className="th">FBR</th><th className="th" /></tr></thead>
           <tbody>{recent.map(({ s, store, cust, by }) => (
             <tr key={s.id}><td className="td font-mono text-xs">{s.invoiceNumber}</td><td className="td">{s.createdAt.toLocaleString("en-GB", { timeZone: "Asia/Karachi", dateStyle: "medium", timeStyle: "short" })}</td><td className="td">{store}</td><td className="td">{cust ?? <span className="text-mut">Walk-in</span>}</td>
               <td className="td">{s.channel === "online" ? <span className="pill-info">Online</span> : <span className="pill-neutral">POS · {by?.split(" ")[0]}</span>}</td>
               <td className="td">{s.mode === "installment" ? <span className="pill-pay">Installment</span> : "Full"}</td><td className="td text-right font-semibold num">{rs(s.total)}</td>
-              <td className="td" title={s.fbrLastError ?? s.fbrInvoiceNumber ?? ""}><StatusPill status={s.fbrStatus} /></td><td className="td"><Link href={`/receipt/${s.invoiceNumber}`} className="text-brand">Receipt</Link></td></tr>))}
+              <td className="td" title={s.fbrLastError ?? s.fbrInvoiceNumber ?? ""}><StatusPill status={s.fbrStatus} /></td><td className="td"><Link href={`/receipt/${s.invoiceNumber}`} className="text-brand-ink">Receipt</Link></td></tr>))}
             {!recent.length && <tr><td colSpan={9} className="td py-8 text-center text-mut">Nothing here. All invoices reached FBR.</td></tr>}</tbody></table>
       </div>
     </>

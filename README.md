@@ -7,6 +7,11 @@ Two websites that share one database. They are built for an electronics and appl
 | Customer shop | `apps/shop` | http://localhost:3000 | Customers: browse, build an installment plan, check out, pay installments online |
 | Owner admin | `apps/admin` | http://localhost:3001 | Owner, managers, cashiers: POS, stock, vendors, expenses, P&L, installments, cameras |
 
+## Look and feel
+Both sites follow the [Dhoondlai](https://github.com/Dhoondlai/frontend) frontend style: white pages with soft gray bands, Inter, a yellow 500→600 gradient for headings and main buttons, rounded-xl cards with a thin border that lift on hover, and [lucide](https://lucide.dev) icons. The shared tokens and utility classes (`card`, `btn-primary`, `pill-*`, `icon-chip`, `text-gradient`) live in `packages/ui/src/theme.css`.
+
+**Product photos.** Real photos for the 16 sample products (3 to 4 per product where the source has them) are listed by SKU in `packages/ui/src/media.ts`, with the page each set came from (PriceOye, LG, Panasonic, Haier, Sony and Powerhouse Express). They load straight from those sites, so the shop needs internet to show them; without it, or if a photo moves, the product shows its emoji placeholder instead. To use your own photos, put files in `apps/shop/public/products/` and point the SKU at `/products/<file>.jpg`, or store a full image URL in the product's `image` column, which always wins. Check you have the right to use each photo before going live: your own photos or the brands' official reseller images are the safe choice.
+
 ## Tech stack
 - **TypeScript** everywhere, **Next.js 16** (App Router, Server Actions, Turbopack) and **React 19**
 - **Tailwind CSS 4** with shared design tokens (`packages/ui/src/theme.css`)

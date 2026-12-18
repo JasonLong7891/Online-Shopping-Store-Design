@@ -62,7 +62,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
               <li key={n} className="flex items-center gap-3 py-3">
                 <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${i.tone}`}>{i.icon}</span>
                 <div className="min-w-0 flex-1"><b className="block text-sm leading-tight">{i.title}</b><span className="text-xs text-mut">{i.note}</span></div>
-                <Link href={i.href} className="text-sm font-semibold text-brand">{i.cta}</Link>
+                <Link href={i.href} className="text-sm font-semibold text-brand-ink">{i.cta}</Link>
               </li>
             ))}
           </ul>
@@ -92,7 +92,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
             })}
           </tbody>
         </table>
-        {user.role === "owner" && <Link href="/stores" className="block border-t border-line px-4 py-3 text-sm text-mut hover:text-brand">+ Add a new store: name, address, manager, FBR POS ID and camera box. It needs no code changes.</Link>}
+        {user.role === "owner" && <Link href="/stores" className="block border-t border-line px-4 py-3 text-sm text-mut hover:text-brand-ink">+ Add a new store: name, address, manager, FBR POS ID and camera box. It needs no code changes.</Link>}
       </div>
     </>
   );
