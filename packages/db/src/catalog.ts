@@ -1,21 +1,37 @@
 /**
  * The product catalogue used by the sample data (seed.ts) and by add-products.ts, which adds any
  * missing products to an existing database without touching sales, customers or stock history.
- * Photos for each SKU live in packages/ui/src/media.ts.
+ * Photos for each SKU live in packages/ui/src/media.ts. More products collected from Pakistani
+ * retailers (with their photo URLs) live in catalog-web.ts.
  */
 
-export const CATEGORIES = [
+export interface CatalogCategory { name: string; slug: string; icon: string; sort: number; parent?: string }
+
+/** Top-level categories (shown in the header) and the Computer parts subcategories. */
+export const CATEGORIES: CatalogCategory[] = [
   { name: "Televisions", slug: "televisions", icon: "📺", sort: 1 },
   { name: "Mobile phones", slug: "mobile-phones", icon: "📱", sort: 2 },
-  { name: "Air conditioners", slug: "air-conditioners", icon: "🌀", sort: 3 },
-  { name: "Refrigerators", slug: "refrigerators", icon: "❄️", sort: 4 },
-  { name: "Washing machines", slug: "washing-machines", icon: "🧺", sort: 5 },
-  { name: "Laptops", slug: "laptops", icon: "💻", sort: 6 },
-  { name: "Kitchen", slug: "kitchen", icon: "🍳", sort: 7 },
-  { name: "Small appliances", slug: "small-appliances", icon: "🔌", sort: 8 },
-  { name: "Audio", slug: "audio", icon: "🔊", sort: 9 },
-  { name: "Fans", slug: "fans", icon: "💨", sort: 10 },
-] as const;
+  { name: "Laptops", slug: "laptops", icon: "💻", sort: 3 },
+  { name: "Computer parts", slug: "computer-parts", icon: "🧰", sort: 4 },
+  { name: "Air conditioners", slug: "air-conditioners", icon: "🌀", sort: 5 },
+  { name: "Refrigerators", slug: "refrigerators", icon: "❄️", sort: 6 },
+  { name: "Washing machines", slug: "washing-machines", icon: "🧺", sort: 7 },
+  { name: "Kitchen", slug: "kitchen", icon: "🍳", sort: 8 },
+  { name: "Small appliances", slug: "small-appliances", icon: "🔌", sort: 9 },
+  { name: "Audio", slug: "audio", icon: "🔊", sort: 10 },
+  { name: "Fans", slug: "fans", icon: "💨", sort: 11 },
+  // ---- Computer parts
+  { name: "Processors", slug: "processors", icon: "🧠", sort: 1, parent: "computer-parts" },
+  { name: "Graphics cards", slug: "graphics-cards", icon: "🎮", sort: 2, parent: "computer-parts" },
+  { name: "Motherboards", slug: "motherboards", icon: "🧩", sort: 3, parent: "computer-parts" },
+  { name: "RAM", slug: "memory", icon: "💾", sort: 4, parent: "computer-parts" },
+  { name: "SSD and storage", slug: "storage", icon: "💽", sort: 5, parent: "computer-parts" },
+  { name: "Power supplies", slug: "power-supplies", icon: "⚡", sort: 6, parent: "computer-parts" },
+  { name: "PC cases", slug: "pc-cases", icon: "🗄️", sort: 7, parent: "computer-parts" },
+  { name: "CPU coolers", slug: "cpu-coolers", icon: "🧊", sort: 8, parent: "computer-parts" },
+  { name: "Monitors", slug: "monitors", icon: "🖥️", sort: 9, parent: "computer-parts" },
+  { name: "Keyboards and mice", slug: "keyboards-mice", icon: "⌨️", sort: 10, parent: "computer-parts" },
+];
 
 export type CatalogProduct = [
   sku: string, name: string, brand: string, category: string, cost: number, price: number, reorderLevel: number, reorderQty: number,

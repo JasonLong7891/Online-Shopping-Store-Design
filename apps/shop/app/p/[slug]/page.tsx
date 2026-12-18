@@ -22,12 +22,16 @@ export default async function ProductPage({ params }: { params: P }) {
   const total = p.stock.reduce((s, r) => s + r.qty, 0);
   const specs = Object.entries(p.specs ?? {});
   const media = PRODUCT_MEDIA[p.sku];
-  const others = (await q.listProducts({ category: p.category.slug, sort: "popular" })).filter((o) => o.id !== p.id).slice(0, 4);
+  // Closest in price first: those are the ones people actually weigh against each other.
+  const [sameCat, cats] = await Promise.all([q.listProducts({ category: p.category.slug, sort: "popular", limit: 300 }), q.listCategories()]);
+  const others = sameCat.filter((o) => o.id !== p.id).sort((a, b) => Math.abs(a.salePrice - p.salePrice) - Math.abs(b.salePrice - p.salePrice)).slice(0, 4);
+  const parent = p.category.parentId ? cats.find((c) => c.id === p.category.parentId) : undefined;
   return (
     <div className="bg-white">
       <div className="mx-auto max-w-7xl px-4 pb-20 pt-6 md:px-6">
         <nav className="flex flex-wrap items-center gap-1 text-xs text-gray-500">
           <Link href="/" className="hover:text-yellow-600">Home</Link><ChevronRight className="size-3" />
+          {parent && <><Link href={`/shop?category=${parent.slug}`} className="hover:text-yellow-600">{parent.name}</Link><ChevronRight className="size-3" /></>}
           <Link href={`/shop?category=${p.category.slug}`} className="hover:text-yellow-600">{p.category.name}</Link><ChevronRight className="size-3" />
           <span className="text-gray-900">{p.name}</span>
         </nav>

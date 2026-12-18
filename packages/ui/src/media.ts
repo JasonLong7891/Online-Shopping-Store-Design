@@ -6,6 +6,7 @@
  *   images.priceoye.pk (PriceOye), www.lg.com, panasonic.com / panasonic.scene7.com, image.haier.com,
  *   www.sony-asia.com, powerhouseexpress.com.pk (Shopify CDN).
  * P017 and P018 are bigger/smaller sizes of P001 and P002 (same series and design), so they share those photos.
+ * Products collected from retailers (SKUs starting "W-") keep their photo URL in the product's `image` column.
  *
  * Swap any entry for your own photos at any time: put files in apps/shop/public/products/ and use
  * "/products/<file>.jpg", or store a full image URL in the product's `image` column, which always wins.
@@ -28,6 +29,7 @@ const LG_TV = "https://www.lg.com/content/dam/channel/wcms/sg/products/tvs/4k-uh
 const LG_VC = "https://www.lg.com/content/dam/channel/wcms/eg_en/images/vacuum-cleaners/vc5320nntr_aprqeec_efeg_eg_en_c/";
 const SONY = "https://www.sony-asia.com/image/";
 const S7 = "https://panasonic.scene7.com/is/image/Panasonic/";
+const TM = "https://techmatched.pk/wp-content/uploads/";
 const LG_SB = "https://www.lg.com/content/dam/channel/wcms/au/images/sound-bars/s40t_dausllk_ehap_au_c/gallery/";
 
 export const PRODUCT_MEDIA: Record<string, ProductMedia> = {
@@ -337,6 +339,18 @@ export const CATEGORY_MEDIA: Record<string, string> = {
   "small-appliances": PRODUCT_MEDIA.P013.images[0],
   fans: PRODUCT_MEDIA.P031.images[0],
   audio: PRODUCT_MEDIA.P016.images[0],
+  // Computer parts (retailer photos, see packages/db/src/catalog-web.ts)
+  "computer-parts": `${TM}2025/07/334.png`,
+  processors: `${TM}2026/07/AMD-Ryzen-7-7800X3D_converted.webp`,
+  "graphics-cards": `${TM}2025/07/334.png`,
+  motherboards: `${TM}2025/09/ASRock-B550M-Pro-SE-Motherboard_converted.webp`,
+  memory: `${TM}2024/03/XPG-Spectrix-D35G-RGB-16GB-2x8GB-3200MHz-C16-DDR4-DRAM-Desktop-Memory_converted.webp`,
+  storage: `${TM}2024/08/Samsung-990-PRO_converted.webp`,
+  "power-supplies": `${TM}2024/09/Pic-1-5.png`,
+  "pc-cases": `${TM}2026/07/Asus-Rog-Strix-Helios-II_converted.webp`,
+  "cpu-coolers": `${TM}2026/07/ThermalRight-Trofeo-Vision-360mm-ARGB-Liquid-Cpu-Cooler_converted.webp`,
+  monitors: `${TM}2025/10/3.png`,
+  "keyboards-mice": `${TM}2026/12/AULA-F87-PRO-TKL_converted.webp`,
 };
 
 /** Lifestyle photos for banners. */

@@ -7,7 +7,10 @@ import { sql, eq, and } from "drizzle-orm";
 import { db } from "./client";
 import * as t from "./schema";
 import { createSale, recordInstallmentPayment, SaleError } from "./queries";
-import { CATEGORIES, PRODUCTS, productRow } from "./catalog";
+import { PRODUCTS, productRow } from "./catalog";
+import { WEB_PRODUCTS } from "./catalog-web";
+import { webProductRow } from "./web-utils";
+import { ensureCategories } from "./catalog-db";
 import { hashPassword } from "@store/core/server";
 import { toISO, addDays, addMonths, minDownPayment, PLAN_MONTHS } from "@store/core";
 
@@ -55,12 +58,19 @@ async function main() {
   ]);
   const cashierFor = [users[3].id, users[4].id, users[5].id];
 
-  const cats = await db.insert(t.categories).values(CATEGORIES.map((c) => ({ ...c }))).returning();
-  const cat = (slug: string) => cats.find((c) => c.slug === slug)!.id;
+  const catIds = await ensureCategories();
+  const cat = (slug: string) => catIds.get(slug)!;
 
   const P = PRODUCTS;
-  const products = await db.insert(t.products).values(P.map((p) => productRow(p, cat(p[3])))).returning();
-  const pop = new Map(products.map((p, i) => [p.id, P[i][12]]));
+  const curated = await db.insert(t.products).values(P.map((p) => productRow(p, cat(p[3])))).returning();
+  // Products collected from Pakistani retailers (catalog-web.ts). Cheaper items sell more often.
+  const web = await db.insert(t.products).values(WEB_PRODUCTS.map((w) => webProductRow(w, cat(w.category)))).returning();
+  const products = [...curated, ...web];
+  const pop = new Map([
+    ...curated.map((p, i) => [p.id, P[i][12]] as const),
+    ...web.map((p) => [p.id, Math.min(0.5, Math.max(0.06, 12000 / p.salePrice))] as const),
+  ]);
+  const pcCategories = new Set([...catIds].filter(([slug]) => ["processors", "graphics-cards", "motherboards", "memory", "storage", "power-supplies", "pc-cases", "cpu-coolers", "monitors", "keyboards-mice"].includes(slug)).map(([, id]) => id));
 
   const vendors = await db.insert(t.vendors).values([
     { name: "Prime Electronics Distributors", city: "Karachi", mainCompany: "Samsung", contactPerson: "Imran Shah", phone: "0300-1112233", defaultTerms: "credit", creditDays: 30 },
@@ -71,8 +81,9 @@ async function main() {
     { name: "Metro Tech Imports", city: "Islamabad", mainCompany: "Dell", contactPerson: "Bilal Ahmed", phone: "0345-2223344", defaultTerms: "credit", creditDays: 60 },
     { name: "Vision Plus Electronics", city: "Karachi", mainCompany: "LG", contactPerson: "Hamza Ali", phone: "0301-5556677", defaultTerms: "credit", creditDays: 30 },
     { name: "Sound & Kitchen Hub", city: "Faisalabad", mainCompany: "Panasonic", contactPerson: "Nadia Riaz", phone: "0312-8889900", defaultTerms: "cash", creditDays: 0 },
+    { name: "Hafeez Centre PC Traders", city: "Lahore", mainCompany: "AMD", contactPerson: "Usman Tariq", phone: "0322-6061616", defaultTerms: "credit", creditDays: 15 },
   ]).returning();
-  const brandVendor: Record<string, number> = { Samsung: 0, Haier: 1, Midea: 1, Dawlance: 1, Orient: 1, Gree: 2, Xiaomi: 3, Infinix: 3, Tecno: 3, Vivo: 3, Philips: 4, "Pak Fan": 4, GFC: 4, Dell: 5, HP: 5, Lenovo: 5, LG: 6, Panasonic: 7, Sony: 7, Faster: 7 };
+  const brandVendor: Record<string, number> = { Samsung: 0, Anex: 4, "Gaba National": 4, "Super Asia": 1, Haier: 1, Midea: 1, Dawlance: 1, Orient: 1, Gree: 2, Xiaomi: 3, Infinix: 3, Tecno: 3, Vivo: 3, Philips: 4, "Pak Fan": 4, GFC: 4, Dell: 5, HP: 5, Lenovo: 5, LG: 6, Panasonic: 7, Sony: 7, Faster: 7 };
 
   // Opening stock
   const stock = new Map<string, number>();
@@ -109,7 +120,7 @@ async function main() {
       for (const p of products) {
         const k = key(store.id, p.id);
         if ((stock.get(k) ?? 0) <= p.reorderLevel && !(p.sku === "P007" && si === 0 && d > DAYS - 20) && !(p.sku === "P002" && d > DAYS - 25)) {
-          const vi = brandVendor[p.brand] ?? 0; const v = vendors[vi];
+          const vi = brandVendor[p.brand] ?? (pcCategories.has(p.categoryId) ? 8 : 1); const v = vendors[vi];
           const qty = Math.max(2, Math.round(p.reorderQty * weight[si]));
           const unitCost = Math.round(p.costPrice * (0.97 + rnd() * 0.05) / 10) * 10;
           const total = qty * unitCost;

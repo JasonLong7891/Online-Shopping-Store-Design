@@ -17,16 +17,23 @@ const plan = (price: number, months: number) => quotePlan({ cashPrice: price, do
 
 export default async function ComparePage({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
-  const [cats, all, A, B] = await Promise.all([
-    q.listCategories(), q.listProducts({ sort: "price_asc" }),
+  const [cats, byId, A, B] = await Promise.all([
+    q.listCategories(), q.categoryCounts(),
     sp.a ? q.productBySlug(sp.a) : null, sp.b ? q.productBySlug(sp.b) : null,
   ]);
-  const category = A?.category.slug ?? B?.category.slug ?? sp.category;
-  const cat = cats.find((c) => c.slug === category);
-  const options = all.filter((p) => p.categorySlug === category).map((p) => ({ slug: p.slug, name: p.name, price: p.salePrice }));
+  const isParent = (id: number) => cats.some((c) => c.parentId === id);
+  const picked = cats.find((c) => c.slug === (A?.category.slug ?? B?.category.slug ?? sp.category));
+  // Products are compared within one leaf category. "Computer parts" itself only offers its subcategories.
+  const group = picked && isParent(picked.id) ? picked : undefined;
+  const category = group ? undefined : picked?.slug;
+  const cat = group ? undefined : picked;
+  const options = category
+    ? (await q.listProducts({ category, sort: "price_asc", limit: 5000 })).map((p) => ({ slug: p.slug, name: p.name, price: p.salePrice }))
+    : [];
   const mismatch = A && B && A.category.id !== B.category.id;
-  const counts = new Map<string, number>();
-  for (const p of all) counts.set(p.categorySlug, (counts.get(p.categorySlug) ?? 0) + 1);
+  const counts = new Map(cats.map((c) => [c.slug, byId.get(c.id) ?? 0]));
+  const comparable = cats.filter((c) => !isParent(c.id) && (counts.get(c.slug) ?? 0) >= 2 && (!group || c.parentId === group.id));
+  const pills = cats.filter((c) => !isParent(c.id) && (counts.get(c.slug) ?? 0) >= 2);
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -39,7 +46,7 @@ export default async function ComparePage({ searchParams }: { searchParams: SP }
           </h1>
           <p className="mt-1 text-gray-600">Put two products of the same kind side by side: cash price, monthly installment, warranty, stock and specs.</p>
           <div className="mt-5 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
-            {cats.filter((c) => (counts.get(c.slug) ?? 0) >= 2).map((c) => (
+            {pills.map((c) => (
               <Link key={c.id} href={`/compare?category=${c.slug}`}
                 className={cx("shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium transition", c.slug === category ? "bg-gradient-to-r from-yellow-500 to-yellow-600 text-white shadow-sm" : "bg-gray-50 text-gray-700 ring-1 ring-gray-100 hover:bg-yellow-50 hover:text-yellow-700")}>
                 {c.name}
@@ -52,9 +59,9 @@ export default async function ComparePage({ searchParams }: { searchParams: SP }
       <div className="mx-auto max-w-6xl px-4 pb-20 pt-8 md:px-6">
         {!category ? (
           <>
-            <h2 className="text-xl font-bold text-gray-900">What would you like to compare?</h2>
+            <h2 className="text-xl font-bold text-gray-900">{group ? `Which ${group.name.toLowerCase()} would you like to compare?` : "What would you like to compare?"}</h2>
             <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-              {cats.filter((c) => (counts.get(c.slug) ?? 0) >= 2).map((c) => (
+              {comparable.map((c) => (
                 <Link key={c.id} href={`/compare?category=${c.slug}`} className="group flex flex-col items-center gap-3 rounded-xl border border-gray-100 bg-white p-5 text-center shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-yellow-200 hover:shadow-md">
                   <div className="grid aspect-square w-full place-items-center overflow-hidden rounded-full bg-yellow-50 p-4">
                     <Photo src={CATEGORY_MEDIA[c.slug]} alt="" fallback={<span className="text-4xl">{c.icon}</span>} className="h-full w-full object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-110" />

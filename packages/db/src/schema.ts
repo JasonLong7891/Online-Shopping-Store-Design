@@ -63,6 +63,8 @@ export const categories = pgTable("categories", {
   slug: text("slug").notNull().unique(),
   icon: text("icon").notNull().default("📦"),
   sort: integer("sort").notNull().default(0),
+  /** Set for subcategories, e.g. Processors under Computer parts. Top-level categories have none. */
+  parentId: integer("parent_id"),
 });
 
 export const products = pgTable("products", {
@@ -83,8 +85,10 @@ export const products = pgTable("products", {
   image: text("image").notNull().default("📦"),
   specs: jsonb("specs").$type<Record<string, string>>().notNull().default({}),
   isActive: boolean("is_active").notNull().default(true),
+  /** Retailer page the product was collected from (catalogue imports only), for price checks in the admin. */
+  sourceUrl: text("source_url"),
   createdAt: created(),
-});
+}, (t) => [index("products_category_idx").on(t.categoryId), index("products_brand_idx").on(t.brand)]);
 
 export const storeStock = pgTable("store_stock", {
   storeId: integer("store_id").notNull().references(() => stores.id),
@@ -192,7 +196,7 @@ export const saleItems = pgTable("sale_items", {
   unitPrice: integer("unit_price").notNull(),
   unitCost: integer("unit_cost").notNull(),
   serialNumber: text("serial_number"),
-});
+}, (t) => [index("sale_items_product_idx").on(t.productId), index("sale_items_sale_idx").on(t.saleId)]);
 
 export const installmentPlans = pgTable("installment_plans", {
   id: serial("id").primaryKey(),

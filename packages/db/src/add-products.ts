@@ -1,45 +1,46 @@
 /**
- * Adds any catalogue products (catalog.ts) that are missing from the database, with opening stock in every
- * active store. It never deletes or changes sales, customers, stock history or prices you have edited.
+ * Brings an existing database up to date with the bundled catalogue, without wiping anything:
+ *  - adds missing categories (Computer parts and its subcategories) and keeps their order/parent in line;
+ *  - adds the products from catalog.ts and catalog-web.ts whose SKU is not in the database yet,
+ *    with opening stock in every active store.
+ * It never deletes or changes sales, customers, stock history or prices you have edited.
  * Safe to run more than once.   Run: pnpm db:products
  */
 import { and, eq, inArray } from "drizzle-orm";
 import { db } from "./client";
 import * as t from "./schema";
-import { CATEGORIES, PRODUCTS, productRow } from "./catalog";
+import { PRODUCTS, productRow } from "./catalog";
+import { WEB_PRODUCTS } from "./catalog-web";
+import { webProductRow, webSku } from "./web-utils";
+import { addOpeningStock, ensureCategories, existingSkus } from "./catalog-db";
 
 async function main() {
-  // Categories: add the ones that don't exist yet
-  await db.insert(t.categories).values(CATEGORIES.map((c) => ({ ...c }))).onConflictDoNothing({ target: t.categories.slug });
-  const cats = await db.select().from(t.categories);
-  const catId = (slug: string) => cats.find((c) => c.slug === slug)!.id;
+  const catIds = await ensureCategories();
+  const catId = (slug: string) => catIds.get(slug)!;
 
-  // Ceiling fans now have their own category
-  const fans = catId("fans");
+  // Ceiling fans have their own category (since the previous update)
   const fanSkus = PRODUCTS.filter((p) => p[3] === "fans").map((p) => p[0]);
-  const moved = await db.update(t.products).set({ categoryId: fans })
+  const moved = await db.update(t.products).set({ categoryId: catId("fans") })
     .where(and(inArray(t.products.sku, fanSkus), eq(t.products.categoryId, catId("small-appliances")))).returning({ sku: t.products.sku });
 
-  // Products: insert the ones whose SKU is not in the database
-  const existing = new Set((await db.select({ sku: t.products.sku }).from(t.products)).map((r) => r.sku));
-  const missing = PRODUCTS.filter((p) => !existing.has(p[0]));
-  if (!missing.length) {
-    console.log(`Nothing to add: all ${PRODUCTS.length} catalogue products are already in the database.${moved.length ? ` Moved ${moved.length} fan(s) to the Fans category.` : ""}`);
+  const have = await existingSkus();
+  const curated = PRODUCTS.filter((p) => !have.has(p[0])).map((p) => productRow(p, catId(p[3])));
+  const web = WEB_PRODUCTS.filter((w) => !have.has(webSku(w.name))).map((w) => webProductRow(w, catId(w.category)));
+  const rows = [...curated, ...web];
+  if (!rows.length) {
+    console.log(`Nothing to add: all ${PRODUCTS.length + WEB_PRODUCTS.length} catalogue products are already in the database.${moved.length ? ` Moved ${moved.length} fan(s) to the Fans category.` : ""}`);
     process.exit(0);
   }
-  const added = await db.insert(t.products).values(missing.map((p) => productRow(p, catId(p[3])))).returning();
+  const added = await db.insert(t.products).values(rows).onConflictDoNothing().returning();
+  const stockRows = await addOpeningStock(added, "New catalogue product");
 
-  // Opening stock in every active store (bigger stores get more)
-  const stores = await db.select().from(t.stores).where(eq(t.stores.isActive, true)).orderBy(t.stores.id);
-  const weights = [1, 0.75, 0.4];
-  const rows = stores.flatMap((s, si) => added.map((p) => ({ storeId: s.id, productId: p.id, qty: Math.max(2, Math.round(p.reorderQty * (weights[si] ?? 0.5) * 1.2)) })));
-  if (rows.length) {
-    await db.insert(t.storeStock).values(rows).onConflictDoNothing();
-    await db.insert(t.stockMovements).values(rows.map((r) => ({ storeId: r.storeId, productId: r.productId, qtyChange: r.qty, reason: "opening" as const, ref: "New catalogue product" })));
-  }
-  console.log(`Added ${added.length} products with opening stock in ${stores.length} store(s):`);
-  for (const p of added) console.log(`  ${p.sku}  ${p.name}`);
-  if (moved.length) console.log(`Moved ${moved.length} fan(s) to the new Fans category.`);
+  const names = new Map([...catIds].map(([slug, id]) => [id, slug]));
+  const perCat = new Map<string, number>();
+  for (const p of added) perCat.set(names.get(p.categoryId)!, (perCat.get(names.get(p.categoryId)!) ?? 0) + 1);
+  console.log(`Added ${added.length} products (opening stock: ${stockRows} store rows):`);
+  for (const [slug, n] of [...perCat].sort()) console.log(`  ${slug.padEnd(18)} +${n}`);
+  if (added.length < rows.length) console.log(`Skipped ${rows.length - added.length} whose name/link already exists under another SKU.`);
+  if (moved.length) console.log(`Moved ${moved.length} fan(s) to the Fans category.`);
   process.exit(0);
 }
 main().catch((e) => { console.error(e); process.exit(1); });

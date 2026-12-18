@@ -6,11 +6,44 @@ import { buildSchedule, quotePlan, taxIncluded, allocatePayment, today as todayI
 import { postToFbr, fbrPaymentMode, type PayMethod } from "@store/core/server";
 
 // ---------------------------------------------------------------- catalog
+/** Categories in menu order: each top-level category followed by its subcategories. */
 export async function listCategories() {
-  return db.select().from(t.categories).orderBy(asc(t.categories.sort));
+  return db.select().from(t.categories).orderBy(
+    sql`coalesce((select pc.sort from categories pc where pc.id = ${t.categories.parentId}), ${t.categories.sort})`,
+    sql`${t.categories.parentId} nulls first`, asc(t.categories.sort));
 }
 
-export interface ProductFilter { category?: string; q?: string; limit?: number; storeId?: number; sort?: "popular" | "price_asc" | "price_desc" }
+export interface ProductFilter {
+  /** A category slug. A parent category (Computer parts) includes all its subcategories. */
+  category?: string;
+  q?: string;
+  /** One or more brand names (exact match). */
+  brands?: string[];
+  limit?: number;
+  offset?: number;
+  storeId?: number;
+  sort?: "popular" | "price_asc" | "price_desc" | "newest";
+  installmentsOnly?: boolean;
+  minPrice?: number;
+  maxPrice?: number;
+}
+
+/** WHERE clause shared by the product list, its count and the brand counts. */
+function productWhere(f: ProductFilter, opts: { skipBrands?: boolean } = {}) {
+  const where = [eq(t.products.isActive, true)];
+  if (f.category) where.push(or(eq(t.categories.slug, f.category), sql`${t.categories.parentId} = (select id from categories where slug = ${f.category})`)!);
+  if (f.q) {
+    // Every word must match the name, brand or SKU, so "ryzen 5600" finds "AMD Ryzen 5 5600 Processor".
+    for (const w of f.q.trim().split(/\s+/).filter(Boolean).slice(0, 6)) {
+      where.push(or(ilike(t.products.name, `%${w}%`), ilike(t.products.brand, `%${w}%`), ilike(t.products.sku, `%${w}%`))!);
+    }
+  }
+  if (!opts.skipBrands && f.brands?.length) where.push(inArray(t.products.brand, f.brands));
+  if (f.installmentsOnly) where.push(eq(t.products.installmentEligible, true));
+  if (f.minPrice) where.push(gte(t.products.salePrice, f.minPrice));
+  if (f.maxPrice) where.push(lte(t.products.salePrice, f.maxPrice));
+  return and(...where);
+}
 
 /** Products with total stock (all stores, or one store) and units sold in the last 90 days for "popular" sort. */
 export async function listProducts(f: ProductFilter = {}) {
@@ -18,17 +51,40 @@ export async function listProducts(f: ProductFilter = {}) {
     ? sql<number>`coalesce((select qty from store_stock ss where ss.product_id = ${t.products.id} and ss.store_id = ${f.storeId}), 0)`
     : sql<number>`coalesce((select sum(qty) from store_stock ss where ss.product_id = ${t.products.id}), 0)`;
   const sold = sql<number>`coalesce((select sum(si.qty) from sale_items si join sales s on s.id = si.sale_id where si.product_id = ${t.products.id} and s.created_at > now() - interval '90 days'), 0)`;
-  const where = [eq(t.products.isActive, true)];
-  if (f.category) where.push(eq(t.categories.slug, f.category));
-  if (f.q) where.push(or(ilike(t.products.name, `%${f.q}%`), ilike(t.products.brand, `%${f.q}%`), ilike(t.products.sku, `%${f.q}%`))!);
-  const order = f.sort === "price_asc" ? asc(t.products.salePrice) : f.sort === "price_desc" ? desc(t.products.salePrice) : desc(sold);
+  const order = f.sort === "price_asc" ? [asc(t.products.salePrice), asc(t.products.id)]
+    : f.sort === "price_desc" ? [desc(t.products.salePrice), asc(t.products.id)]
+    : f.sort === "newest" ? [desc(t.products.id)]
+    : [desc(sold), asc(t.products.salePrice), asc(t.products.id)];
   return db.select({
     id: t.products.id, sku: t.products.sku, slug: t.products.slug, name: t.products.name, brand: t.products.brand,
     salePrice: t.products.salePrice, costPrice: t.products.costPrice, image: t.products.image, reorderLevel: t.products.reorderLevel,
     installmentEligible: t.products.installmentEligible, warrantyMonths: t.products.warrantyMonths,
-    category: t.categories.name, categorySlug: t.categories.slug, stock: stockExpr.mapWith(Number), sold90: sold.mapWith(Number),
+    category: t.categories.name, categorySlug: t.categories.slug, categoryIcon: t.categories.icon,
+    stock: stockExpr.mapWith(Number), sold90: sold.mapWith(Number),
   }).from(t.products).innerJoin(t.categories, eq(t.categories.id, t.products.categoryId))
-    .where(and(...where)).orderBy(order).limit(f.limit ?? 100);
+    .where(productWhere(f)).orderBy(...order).limit(f.limit ?? 100).offset(f.offset ?? 0);
+}
+
+/** How many products match a filter (for pagination). */
+export async function countProducts(f: ProductFilter = {}) {
+  const [r] = await db.select({ n: sql<number>`count(*)`.mapWith(Number) }).from(t.products)
+    .innerJoin(t.categories, eq(t.categories.id, t.products.categoryId)).where(productWhere(f));
+  return r.n;
+}
+
+/** Brands within a filter (ignoring the brand filter itself), most products first. */
+export async function brandCounts(f: ProductFilter = {}) {
+  const n = sql<number>`count(*)`.mapWith(Number);
+  return db.select({ brand: t.products.brand, n }).from(t.products)
+    .innerJoin(t.categories, eq(t.categories.id, t.products.categoryId))
+    .where(productWhere(f, { skipBrands: true })).groupBy(t.products.brand).orderBy(desc(n), asc(t.products.brand));
+}
+
+/** Product count per category id (active products only). Parents are not rolled up here. */
+export async function categoryCounts() {
+  const rows = await db.select({ id: t.products.categoryId, n: sql<number>`count(*)`.mapWith(Number) })
+    .from(t.products).where(eq(t.products.isActive, true)).groupBy(t.products.categoryId);
+  return new Map(rows.map((r) => [r.id, r.n]));
 }
 
 export async function productBySlug(slug: string) {

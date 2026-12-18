@@ -1,0 +1,114 @@
+import { describe, it, expect } from "vitest";
+import { parseShopify, parseWoo, robotsAllows } from "../src/web-import-lib";
+import { categorize, cleanName, deriveSpecs, detectBrand, isExcluded, webSku } from "../src/web-utils";
+import type { WebSource } from "../src/web-sources";
+
+const woo: WebSource = { id: "tm", name: "TM", kind: "woocommerce", base: "https://pc.example", scope: "pc" };
+const shop: WebSource = { id: "ph", name: "PH", kind: "shopify", base: "https://home.example", scope: "home" };
+
+const wooProduct = (name: string, price: string, cats: string[], extra: Record<string, unknown> = {}) => ({
+  id: 1, name, permalink: `https://pc.example/product/${name.toLowerCase().replace(/\W+/g, "-")}/`,
+  prices: { price, currency_code: "PKR", currency_minor_unit: 2 },
+  images: [{ src: "https://pc.example/wp-content/uploads/x.webp" }],
+  categories: cats.map((c) => ({ name: c, slug: c.toLowerCase() })), is_in_stock: true, is_purchasable: true, ...extra,
+});
+
+describe("robots.txt", () => {
+  const txt = `User-agent: *\nDisallow: /wp-admin/\nDisallow: /wp-json/wc/store/v1/products/categories\nAllow: /wp-admin/admin-ajax.php\n\nUser-agent: GPTBot\nDisallow: /`;
+  it("allows the product feed but not disallowed paths", () => {
+    expect(robotsAllows(txt, "/wp-json/wc/store/v1/products?per_page=100")).toBe(true);
+    expect(robotsAllows(txt, "/wp-json/wc/store/v1/products/categories?per_page=100")).toBe(false);
+    expect(robotsAllows(txt, "/wp-admin/admin-ajax.php")).toBe(true);
+  });
+  it("follows wildcards, $ anchors and a group for our bot", () => {
+    expect(robotsAllows("User-agent: *\nDisallow: /*.json$", "/products.json")).toBe(false);
+    expect(robotsAllows("User-agent: *\nDisallow: /*.json$", "/products.json?limit=250")).toBe(true);
+    expect(robotsAllows("User-agent: *\nDisallow: /catalog", "/catalog/?ajax=true")).toBe(false);
+    expect(robotsAllows("User-agent: *\nAllow: /\nUser-agent: YourStoreCatalogImporter\nDisallow: /", "/products.json")).toBe(false);
+    expect(robotsAllows("User-agent: *\nDisallow:", "/anything")).toBe(true);
+    expect(robotsAllows("", "/anything")).toBe(true);
+  });
+});
+
+describe("WooCommerce feed", () => {
+  it("turns minor-unit prices into rupees and sorts products into our categories", () => {
+    const { items, skipped } = parseWoo([
+      wooProduct("AMD Ryzen 5 7500F Processor Tray", "3300000", ["Processors"]),
+      wooProduct("MSI GeForce RTX&#8482; 5060 Ti Gaming Trio OC 8GB", "20500000", ["Graphics Card"]),
+      wooProduct("Corsair CS750M 750W 80 Plus Gold Power Supply &#8211; Used", "1600000", ["750W Power Supply", "Used Items"]),
+      wooProduct("MXG EMA-12 Single Monitor Arm", "750000", ["Gaming Monitors"]),
+      wooProduct("Microsoft&#8217;s Windows 11 Pro Key", "300000", []),
+      wooProduct("Lian Li Uni Fan SL120 V2", "900000", ["Fans & Kits"]),
+      wooProduct("Samsung 990 Pro 1TB NVMe SSD", "7000000", ["Gen 4 NVMe SSD"], { is_in_stock: false }),
+      wooProduct("Thermalright Trofeo Vision 360 ARGB AIO Liquid CPU Cooler", "4200000", ["360mm AIO Cooler"], { images: [] }),
+    ], woo);
+    expect(items.map((i) => [i.category, i.price, i.brand])).toEqual([
+      ["processors", 33000, "AMD"],
+      ["graphics-cards", 205000, "MSI"],
+    ]);
+    expect(items[1].name).toBe("MSI GeForce RTX 5060 Ti Gaming Trio OC 8GB");
+    expect(skipped).toEqual({ "used or bundle": 2, "not a category we sell": 2, "out of stock": 1, "no photo": 1 });
+  });
+  it("reads shops that store whole rupees (minor unit 0)", () => {
+    const { items } = parseWoo([wooProduct("AMD Ryzen 5 5600 AM4 Processor (TRAY)", "33499", ["Processors"], { prices: { price: "33499", currency_code: "PKR", currency_minor_unit: 0 } })], woo);
+    expect(items[0].price).toBe(33499);
+  });
+});
+
+describe("Shopify feed", () => {
+  const p = (title: string, vendor: string, type: string, price: string, available = true, tags: string[] = []) => ({
+    title, handle: title.toLowerCase().replace(/\W+/g, "-"), vendor, product_type: type, tags,
+    variants: [{ price, available }], images: [{ src: "https://cdn.shopify.com/s/files/1/x.webp?v=1" }],
+  });
+  it("uses vendor as brand and product type as the shop's category", () => {
+    const { items, skipped } = parseShopify({ products: [
+      p("Haier HSU-13HFC Triple Series 1.0 Ton Inverter Air Conditioner", "Haier", "Air Conditioner", "112000.00"),
+      p("Anex AG-9031 Deluxe Digital Microwave Oven", "Anex", "Microwave Oven", "39850.00"),
+      p("Dawlance WD-1060 Water Dispenser", "Dawlance", "Water Dispenser", "39000.00"),
+      p("PAK FAN 56-inch Diamond Antique Small Eco Max", "PAK FAN", "Ceiling Fan", "12500.00"),
+      p("Stellar White 56 inch Ceiling Fan", "Lahore Fan", "Ceiling Fan", "0.00", false),
+      p("ABB MCB Breaker 32A", "ABB", "MCB", "1200.00"),
+      p("Stabimatic 12V 7Ah Lead Acid Battery", "Stabimatic", "Battery", "5000.00"),
+    ] }, shop);
+    expect(items.map((i) => [i.category, i.brand, i.price])).toEqual([
+      ["air-conditioners", "Haier", 112000],
+      ["kitchen", "Anex", 39850],
+      ["kitchen", "Dawlance", 39000],
+      ["fans", "Pak Fan", 12500],
+    ]);
+    expect(items[0].source).toBe("https://home.example/products/haier-hsu-13hfc-triple-series-1-0-ton-inverter-air-conditioner");
+    expect(skipped).toEqual({ "out of stock": 1, "not a category we sell": 2 });
+  });
+  it("skips used stock flagged only in tags", () => {
+    expect(parseShopify({ products: [p("Gree 1.5 Ton Inverter AC", "Gree", "Air Conditioner", "150000", true, ["Used", "Gree"])] }, shop).items).toHaveLength(0);
+  });
+});
+
+describe("names, brands, categories and specs", () => {
+  it("cleans retailer titles and gives the same product the same SKU", () => {
+    expect(cleanName("Intel Core i5-14400F Processor &#8211; Tray Price in Pakistan")).toBe("Intel Core i5-14400F Processor - Tray");
+    expect(webSku("AMD Ryzen 5 7600 Gaming Processor - TRAY")).toBe(webSku("AMD Ryzen 5 7600 Processor (Tray)"));
+    expect(webSku("AMD Ryzen 5 7600 Processor (Tray)")).not.toBe(webSku("AMD Ryzen 5 7600X Processor (Tray)"));
+  });
+  it("detects brands from the name", () => {
+    expect(detectBrand("Super Flower Leadex III 850W")).toBe("Super Flower");
+    expect(detectBrand("WD Blue SN5000 1TB")).toBe("Western Digital");
+    expect(detectBrand("Attack Shark X6 Mouse")).toBe("Attack Shark");
+    expect(detectBrand("Anything", "UGREEN")).toBe("Ugreen");
+  });
+  it("keeps accessories out of the main categories", () => {
+    expect(categorize({ name: "ASUS ROG Strix XG27 Monitor Stand" }, "pc")).toBeNull();
+    expect(categorize({ name: "Logitech G Pro Mouse Pad XL" }, "pc")).toBeNull();
+    expect(categorize({ name: "Kingston Fury Beast 16GB DDR5 5600MHz" }, "pc")).toBe("memory");
+    expect(categorize({ name: "Gigabyte B650M Gaming WiFi DDR5", shopCategories: ["B650 Motherboard"] }, "pc")).toBe("motherboards");
+    expect(categorize({ name: "Royal Ceiling Fan 56 inch", productType: "Ceiling Fan" }, "home")).toBe("fans");
+    expect(categorize({ name: "Cooler Master Case Fan 120mm" }, "home")).toBeNull();
+    expect(isExcluded("Ryzen 5 5600 + RTX 4060 Gaming PC Build")).toBe(true);
+  });
+  it("reads compare-table specs from names", () => {
+    expect(deriveSpecs("MSI B850 Gaming Plus WiFi Motherboard", "motherboards")).toEqual({ Chipset: "B850", Socket: "AM5", "Wi-Fi": "Built-in" });
+    expect(deriveSpecs("Super Flower Leadex III 850W 80 Plus Gold Power Supply", "power-supplies")).toEqual({ Wattage: "850W", Efficiency: "80 Plus Gold" });
+    expect(deriveSpecs("Intel Core i5-14400F Processor (Tray)", "processors")).toMatchObject({ Socket: "LGA1700", Graphics: "Needs a graphics card" });
+    expect(deriveSpecs("Gree GS-24AITH24S 2.0 Ton Inverter Split AC", "air-conditioners")).toMatchObject({ Capacity: "2.0 ton", Type: "DC inverter" });
+  });
+});

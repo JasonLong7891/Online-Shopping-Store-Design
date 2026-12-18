@@ -14,7 +14,9 @@
     "generate": "drizzle-kit generate",
     "seed": "tsx src/seed.ts",
     "typecheck": "tsc --noEmit",
-    "products": "tsx src/add-products.ts"
+    "products": "tsx src/add-products.ts",
+    "import-web": "tsx src/import-web.ts",
+    "test": "vitest run"
   },
   "dependencies": {
     "@store/core": "workspace:*",
@@ -22,9 +24,10 @@
     "postgres": "^3.4.7"
   },
   "devDependencies": {
+    "@types/node": "^22",
     "drizzle-kit": "^0.31.11",
     "tsx": "^4.20.0",
     "typescript": "^5.9.0",
-    "@types/node": "^22"
+    "vitest": "^5.1.2"
   }
 }

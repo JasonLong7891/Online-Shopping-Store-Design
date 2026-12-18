@@ -10,7 +10,16 @@ Two websites that share one database. They are built for an electronics and appl
 ## Look and feel
 Both sites follow the [Dhoondlai](https://github.com/Dhoondlai/frontend) frontend style: white pages with soft gray bands, Inter, a yellow 500→600 gradient for headings and main buttons, rounded-xl cards with a thin border that lift on hover, and [lucide](https://lucide.dev) icons. The shared tokens and utility classes (`card`, `btn-primary`, `pill-*`, `icon-chip`, `text-gradient`) live in `packages/ui/src/theme.css`.
 
-**Product photos.** Real photos for the 16 sample products (3 to 4 per product where the source has them) are listed by SKU in `packages/ui/src/media.ts`, with the page each set came from (PriceOye, LG, Panasonic, Haier, Sony and Powerhouse Express). They load straight from those sites, so the shop needs internet to show them; without it, or if a photo moves, the product shows its emoji placeholder instead. To use your own photos, put files in `apps/shop/public/products/` and point the SKU at `/products/<file>.jpg`, or store a full image URL in the product's `image` column, which always wins. Check you have the right to use each photo before going live: your own photos or the brands' official reseller images are the safe choice.
+**Product photos.** Real photos for the original sample products (3 to 4 per product where the source has them) are listed by SKU in `packages/ui/src/media.ts`, with the page each set came from (PriceOye, LG, Panasonic, Haier, Sony and Powerhouse Express). They load straight from those sites, so the shop needs internet to show them; without it, or if a photo moves, the product shows its emoji placeholder instead. To use your own photos, put files in `apps/shop/public/products/` and point the SKU at `/products/<file>.jpg`, or store a full image URL in the product's `image` column, which always wins. Check you have the right to use each photo before going live: your own photos or the brands' official reseller images are the safe choice.
+
+## Catalogue and the web importer
+The sample data has 146 products in 11 top-level categories. One of them is **Computer parts**, with 10 subcategories: processors, graphics cards, motherboards, RAM, SSD and storage, power supplies, PC cases, CPU coolers, monitors, and keyboards and mice.
+- `packages/db/src/catalog.ts`: categories and the original 35 products.
+- `packages/db/src/catalog-web.ts`: 111 real products with their retailer photos and prices. They come from TechMatched and RB Tech N Games (two of the PC shops [Dhoondlai](https://github.com/Dhoondlai/scrapers) compares) and from Powerhouse Express.
+- `pnpm db:products` adds any of those that are missing to an existing database, without wiping it.
+- `pnpm db:import-web` (`packages/db/src/import-web.ts`) pulls **every** product the shops in `web-sources.ts` list in their public WooCommerce or Shopify feeds. It sorts each product into a category, skips used, refurbished and open-box items and bundles, and adds the new ones. It checks robots.txt first and waits between requests. Use `--dry-run` to preview. Daraz is not included because its robots.txt disallows automated access.
+
+Price comparison: shoppers tick **Compare price** on any two products in the same category, or open `/compare`.
 
 ## Tech stack
 - **TypeScript** everywhere, **Next.js 16** (App Router, Server Actions, Turbopack) and **React 19**
@@ -37,7 +46,9 @@ pnpm install
 pnpm db:push                  # creates the tables
 pnpm db:seed                  # optional sample data: 3 Lahore stores, 4 months of history (wipes the database)
 pnpm dev                      # shop on :3000, admin on :3001
-pnpm test                     # installment engine tests
+pnpm db:products              # or: add the bundled catalogue to an existing database (keeps your data)
+pnpm db:import-web --dry-run  # preview what the web importer would add from other shops
+pnpm test                     # installment engine and importer tests
 ```
 
 ### Sample logins (only after `pnpm db:seed`)

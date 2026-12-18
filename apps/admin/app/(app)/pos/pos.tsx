@@ -32,7 +32,11 @@ export function Pos({ storeId, role, products, cats }: { storeId: number; role: 
   const searchRef = useRef<HTMLInputElement>(null);
 
   const byId = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
-  const shown = products.filter((p) => (!cat || p.cat === cat) && (!term || `${p.name} ${p.sku}`.toLowerCase().includes(term.toLowerCase())));
+  // Every word must match, so "ryzen 7600" finds "AMD Ryzen 5 7600 Processor". Only the first cards are drawn; search narrows it.
+  const words = term.toLowerCase().split(/\s+/).filter(Boolean);
+  const matches = products.filter((p) => (!cat || p.cat === cat) && words.every((w) => `${p.name} ${p.sku}`.toLowerCase().includes(w)));
+  const SHOW = 120;
+  const shown = matches.slice(0, SHOW);
   const subtotal = cart.reduce((s, l) => s + byId.get(l.id)!.price * l.qty, 0);
   const total = Math.max(0, subtotal - discount);
   const isPlan = method === "installment";
@@ -90,6 +94,8 @@ export function Pos({ storeId, role, products, cats }: { storeId: number; role: 
             );
           })}
         </div>
+        {matches.length > SHOW && <p className="mt-3 text-center text-sm text-mut">Showing {SHOW} of {matches.length.toLocaleString("en-PK")} products. Type a name, brand or SKU to find the rest.</p>}
+        {!matches.length && <p className="mt-6 text-center text-sm text-mut">No product matches “{term}”.</p>}
       </div>
 
       <div className="card h-fit p-5 xl:sticky xl:top-5">

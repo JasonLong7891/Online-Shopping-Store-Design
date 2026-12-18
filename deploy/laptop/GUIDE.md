@@ -154,9 +154,21 @@ This creates 3 sample stores, 4 months of history and the test logins. It **wipe
 Type `YES` when asked.
 
 ### Add new catalogue products to an existing database
-When a new version adds products (for example the extra TVs, phones, fridges and the Fans category), run this after `docker compose up -d --build`. It only **adds** what is missing, with opening stock in every store, and never deletes sales, customers or installments. Running it twice is safe.
+When a new version adds products (for example the Computer parts section, or the extra ACs, ovens and water dispensers), run this after `docker compose up -d --build`. It only **adds** what is missing, with opening stock in every store, and never deletes sales, customers or installments. Running it twice is safe.
 - Linux: `./add-new-products.sh`
 - Windows: `.\add-new-products.ps1`
+
+### Pull every product from other shops (web importer)
+This reads the public product feeds of TechMatched, RB Tech N Games, BuyersPK and Powerhouse Express. Together they list thousands of processors, graphics cards, motherboards, RAM, SSDs, power supplies, cases, coolers, monitors, keyboards and mice, ACs, ovens and fans. It adds the new products to your store with their photo, price and opening stock. It skips used, refurbished and open-box items, bundles and prebuilt PCs, out-of-stock items, and anything that isn't one of your categories.
+- First see what it would add: `./import-web-products.sh --dry-run` (Windows: `.\import-web-products.ps1 --dry-run`)
+- Then import: `./import-web-products.sh` (Windows: `.\import-web-products.ps1`). It takes a few minutes because it waits between requests.
+- Optional: `--per-category 40` caps how many new products each category gets, `--source techmatched` reads one shop, and `--update-prices` refreshes prices of products added by earlier imports.
+
+Good to know:
+- It reads each shop's robots.txt first and skips a shop that doesn't allow it. That's why Daraz isn't included.
+- Prices are those shops' prices on the day you import. Set your own in the admin: open **Stock**, type the new price in the Price column and press Save. The "price source" link under each imported product opens the shop it came from.
+- Photos load from those shops' websites. Before going live, use your own photos or check you're allowed to use theirs.
+- To add another shop, edit `packages/db/src/web-sources.ts`. Any WooCommerce or Shopify shop works.
 
 ## 6. Put it online
 ### Option A: quick test links (no account, 2 minutes)

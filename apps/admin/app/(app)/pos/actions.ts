@@ -1,5 +1,5 @@
 "use server";
-import { q, db, customers, installmentPlans, ilike, or, eq, and, sql } from "@/lib/db";
+import { q, db, customers, installmentPlans, products, ilike, or, eq, and, sql, inArray } from "@/lib/db";
 import { fmtCnic, isCnic, normPhone } from "@store/core";
 import type { PayMethod } from "@store/core/server";
 import { getScope, audit } from "@/lib/session";
@@ -47,7 +47,7 @@ export async function completeSale(s: PosSale): Promise<{ invoice?: string; erro
   }
   // Cashiers can give at most 5% discount; managers and owners decide larger ones
   if (user.role === "cashier" && s.discount > 0) {
-    const sub = await q.listProducts({ storeId: s.storeId, limit: 500 });
+    const sub = await db.select({ id: products.id, salePrice: products.salePrice }).from(products).where(inArray(products.id, s.lines.map((l) => l.productId)));
     const total = s.lines.reduce((a, l) => a + (sub.find((p) => p.id === l.productId)?.salePrice ?? 0) * l.qty, 0);
     if (s.discount > total * 0.05) return { error: "Cashiers can give up to 5% discount. Ask a manager for more." };
   }

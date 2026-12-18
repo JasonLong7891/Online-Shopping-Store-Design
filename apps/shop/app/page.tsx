@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeftRight, ArrowRight, BadgeCheck, CalendarCheck, Calculator, CreditCard, IdCard, PackageCheck, Search, ShieldCheck, Sparkles, Store, Truck } from "lucide-react";
+import { ArrowLeftRight, ArrowRight, BadgeCheck, CalendarCheck, Calculator, Cpu, CreditCard, IdCard, PackageCheck, Search, ShieldCheck, Sparkles, Store, Truck } from "lucide-react";
 import { q } from "@store/db";
 import { rs, fromPerMonth } from "@store/core";
 import { CATEGORY_MEDIA, LIFESTYLE, Photo, ProductImage } from "@store/ui";
@@ -9,10 +9,19 @@ import { Reveal } from "@/components/reveal";
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const [cats, all] = await Promise.all([q.listCategories(), q.listProducts({ sort: "popular" })]);
+  const [allCats, counts, all, parts, brandRows] = await Promise.all([
+    q.listCategories(), q.categoryCounts(), q.listProducts({ sort: "popular" }),
+    q.listProducts({ category: "computer-parts", sort: "popular", limit: 8 }), q.brandCounts(),
+  ]);
+  const cats = allCats.filter((c) => !c.parentId);
+  const isParent = (id: number) => allCats.some((c) => c.parentId === id);
+  const pc = allCats.find((c) => c.slug === "computer-parts");
+  const pcKids = pc ? allCats.filter((c) => c.parentId === pc.id) : [];
+  const pcCount = pcKids.reduce((a, k) => a + (counts.get(k.id) ?? 0), 0);
+  const comparable = allCats.filter((c) => !isParent(c.id) && (counts.get(c.id) ?? 0) >= 2);
   const best = all.slice(0, 8);
   const showcase = all.filter((p) => p.installmentEligible).slice(0, 5);
-  const brands = [...new Set(all.map((p) => p.brand))];
+  const brands = brandRows.slice(0, 28).map((b) => b.brand);
   const cheapestMonthly = Math.min(...all.filter((p) => p.installmentEligible).map((p) => fromPerMonth(p.salePrice)));
 
   return (
@@ -31,7 +40,7 @@ export default async function Home() {
               Take it home today. <span className="block text-gradient">Pay in easy steps.</span>
             </h1>
             <p className="mt-5 max-w-2xl text-base font-light text-gray-600 sm:text-lg md:text-xl">
-              TVs, phones, ACs and appliances from Lahore&apos;s trusted store. Only 30% down, plans from 3 to 12 months, or pay in full with card, JazzCash, Easypaisa or Raast.
+              TVs, phones, ACs, appliances and computer parts from Lahore&apos;s trusted store. Only 30% down, plans from 3 to 12 months, or pay in full with card, JazzCash, Easypaisa or Raast.
             </p>
             <form action="/shop" className="group relative mt-8 w-full max-w-xl" role="search">
               <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-gray-400 transition-colors group-focus-within:text-yellow-600 group-hover:text-yellow-600" />
@@ -86,7 +95,7 @@ export default async function Home() {
             <h2 className="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl md:text-4xl">Shop by category</h2>
             <p className="mx-auto max-w-2xl text-base font-light text-gray-600 sm:text-lg">Everything for your home, with official brand warranty and free delivery in Lahore.</p>
           </div>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-9">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-11">
             {cats.map((c, i) => (
               <Reveal key={c.id} delay={i * 0.03}>
                 <Link href={`/shop?category=${c.slug}`} className="group flex h-full flex-col items-center gap-3 rounded-xl border border-gray-100 bg-white p-4 text-center shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-yellow-200 hover:shadow-md">
@@ -95,6 +104,7 @@ export default async function Home() {
                       className="h-full w-full object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-110" />
                   </div>
                   <h3 className="text-sm font-semibold text-gray-900">{c.name}</h3>
+                  {isParent(c.id) && <span className="-mt-2 rounded-full bg-gradient-to-r from-yellow-500 to-yellow-600 px-2 text-[10px] font-bold leading-4 text-white">New</span>}
                 </Link>
               </Reveal>
             ))}
@@ -106,11 +116,11 @@ export default async function Home() {
           <div>
             <span className="icon-chip size-12"><ArrowLeftRight className="size-6" /></span>
             <h2 className="mt-4 text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">Not sure which one? <span className="text-gradient">Compare prices.</span></h2>
-            <p className="mt-2 text-gray-600">Put two fans, two washing machines or two phones side by side: cash price, monthly installment, warranty, stock and specs.</p>
+            <p className="mt-2 text-gray-600">Put two fans, two washing machines or two graphics cards side by side: cash price, monthly installment, warranty, stock and specs.</p>
             <Link href="/compare" className="btn-primary mt-5 px-6 py-3">Start comparing<ArrowRight className="size-4" /></Link>
           </div>
           <div className="flex flex-wrap gap-2">
-            {cats.filter((c) => all.filter((p) => p.categorySlug === c.slug).length >= 2).map((c) => (
+            {comparable.map((c) => (
               <Link key={c.id} href={`/compare?category=${c.slug}`} className="inline-flex items-center gap-2 rounded-full border border-gray-100 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm transition hover:border-yellow-300 hover:text-yellow-700">
                 <span className="grid size-7 place-items-center overflow-hidden rounded-full bg-yellow-50"><Photo src={CATEGORY_MEDIA[c.slug]} alt="" fallback={c.icon} className="size-6 object-contain mix-blend-multiply" /></span>
                 {c.name}
@@ -132,6 +142,35 @@ export default async function Home() {
             {best.map((p, i) => <Reveal key={p.id} delay={i * 0.04} className="h-full"><ProductCard p={p} rank={i} /></Reveal>)}
           </div>
         </section>
+
+        {/* Computer parts */}
+        {pc && parts.length > 0 && (
+          <section className="mt-16">
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-yellow-200 bg-yellow-50 px-3 py-1 text-xs font-semibold text-yellow-700"><Cpu className="size-3.5" />New: {pcCount.toLocaleString("en-PK")} computer parts</span>
+                <h2 className="mt-3 text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">Build or upgrade your PC</h2>
+                <p className="text-sm text-gray-500">Processors, graphics cards, RAM, SSDs and more, with local warranty. Compare two parts before you buy.</p>
+              </div>
+              <Link href={`/shop?category=${pc.slug}`} className="inline-flex items-center gap-1 rounded-md bg-yellow-50 px-3 py-2 text-sm font-semibold text-yellow-700 transition-colors hover:bg-yellow-100">All computer parts<ArrowRight className="size-4" /></Link>
+            </div>
+            <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
+              {pcKids.map((k, i) => (
+                <Reveal key={k.id} delay={i * 0.03}>
+                  <Link href={`/shop?category=${k.slug}`} className="group flex items-center gap-3 rounded-xl border border-gray-100 bg-white p-3 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-yellow-200 hover:shadow-md">
+                    <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-lg bg-gray-50">
+                      <Photo src={CATEGORY_MEDIA[k.slug]} alt="" fallback={<span className="text-2xl">{k.icon}</span>} className="size-11 object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-110" />
+                    </span>
+                    <span className="min-w-0"><b className="block truncate text-sm text-gray-900">{k.name}</b><span className="text-xs text-gray-500">{counts.get(k.id) ?? 0} products</span></span>
+                  </Link>
+                </Reveal>
+              ))}
+            </div>
+            <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+              {parts.map((p, i) => <Reveal key={p.id} delay={i * 0.04} className="h-full"><ProductCard p={p} /></Reveal>)}
+            </div>
+          </section>
+        )}
 
         {/* Lifestyle banners */}
         <section className="mt-16 grid gap-5 md:grid-cols-2">
