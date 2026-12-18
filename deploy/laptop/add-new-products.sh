@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Adds the bundled catalogue products that are missing from your database (including the Computer parts
-# section and its ~90 parts), with opening stock in every store.
+# Adds the bundled catalogue products that are missing from your database (193 in all: the Computer parts
+# section, and more TVs, phones, fridges, washing machines, fans and appliances), with opening stock in every store.
 # It does NOT delete anything: sales, customers, installments and stock history stay as they are. Safe to run twice.
 set -euo pipefail
 cd "$(dirname "$0")"

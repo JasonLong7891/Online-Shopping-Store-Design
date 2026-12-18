@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { parseShopify, parseWoo, robotsAllows } from "../src/web-import-lib";
+import { parseShopify, parseWoo, robotsAllows, shopifyImage } from "../src/web-import-lib";
 import { categorize, cleanName, deriveSpecs, detectBrand, isExcluded, webSku } from "../src/web-utils";
 import type { WebSource } from "../src/web-sources";
 
@@ -110,5 +110,41 @@ describe("names, brands, categories and specs", () => {
     expect(deriveSpecs("Super Flower Leadex III 850W 80 Plus Gold Power Supply", "power-supplies")).toEqual({ Wattage: "850W", Efficiency: "80 Plus Gold" });
     expect(deriveSpecs("Intel Core i5-14400F Processor (Tray)", "processors")).toMatchObject({ Socket: "LGA1700", Graphics: "Needs a graphics card" });
     expect(deriveSpecs("Gree GS-24AITH24S 2.0 Ton Inverter Split AC", "air-conditioners")).toMatchObject({ Capacity: "2.0 ton", Type: "DC inverter" });
+  });
+});
+
+describe("appliance shops from the December 2026 list", () => {
+  const surmawala: WebSource = { id: "sw", name: "Surmawala", kind: "shopify", base: "https://www.surmawala.pk", scope: "home", brandFromName: true, useTags: true };
+  const item = (title: string, tags: string[], price = "50000.00") => ({
+    title, handle: "x", vendor: "Surmawala", product_type: "-", tags,
+    variants: [{ price, available: true }], images: [{ src: "https://cdn.shopify.com/s/files/1/0829/6490/6267/files/a.png?v=1" }],
+  });
+  it("reads the brand from the title when the vendor is the shop itself, and categories from tags", () => {
+    const { items } = parseShopify({ products: [
+      item("Candy - The Italian Style by Haier 32 - C32H5X - Google TV - Bazel Less", ["LED TV"], "41499.00"),
+      item("Infinix Note 60 Pro (8GB-256GB)", ["Android Phones"], "136999.00"),
+      item("HAIER TWO DOOR INVERTER REFRIGERATOR Model HRF-246 IPPA", ["Refrigerators"], "72999.00"),
+      item("Kenwood 8kg Single Tub Washing Machine KWM-899W", ["Washing Machines"], "21999.00"),
+      item("E-Lite ETF-002 – TOWER FAN – 38″INCH – BLACK", ["Fans"], "25499.00"),
+      item("Westpoint Professional Handy Garment Steamer WF-1353", ["Iron & Garment Care"], "8562.00"),
+      item("Home Essentials Trio: Premium Sandwich Maker + Premium Electric Kettle + Imported Deluxe Automatic Iron", ["Iron"], "6999.00"),
+      item("Dell Chromebook 3180 (Refurbished With Original Charger Included _ Without Box)", ["Laptops & Accessories"], "14999.00"),
+    ] }, surmawala);
+    expect(items.map((i) => [i.category, i.brand])).toEqual([
+      ["televisions", "Candy"], ["mobile-phones", "Infinix"], ["refrigerators", "Haier"],
+      ["washing-machines", "Kenwood"], ["fans", "E-Lite"], ["small-appliances", "Westpoint"],
+    ]);
+    expect(items[0].image).toBe("https://cdn.shopify.com/s/files/1/0829/6490/6267/files/a.png?v=1&width=800");
+  });
+  it("asks Shopify for a smaller photo only on its own image server", () => {
+    expect(shopifyImage("//cdn.shopify.com/s/files/1/x.webp")).toBe("https://cdn.shopify.com/s/files/1/x.webp?width=800");
+    expect(shopifyImage("https://example.com/x.webp")).toBe("https://example.com/x.webp");
+  });
+  it("reads TV, phone, fridge and washer specs from names", () => {
+    expect(deriveSpecs("Dawlance 55inch PrisMAX QLED Google TV", "televisions")).toMatchObject({ Screen: "55 inch", Panel: "QLED", "Smart TV": "Google TV" });
+    expect(deriveSpecs("Infinix Note 60 Pro (8GB-256GB)", "mobile-phones")).toEqual({ RAM: "8 GB", Storage: "256 GB" });
+    expect(deriveSpecs("Tecno Spark 50 - 128GB - 6GB RAM", "mobile-phones")).toEqual({ RAM: "6 GB", Storage: "128 GB" });
+    expect(deriveSpecs("Dawlance 91999 Acce Pro Inverter Refrigerator | 20 Cu Ft | Direct Cool | Double Door", "refrigerators")).toMatchObject({ Capacity: "20 cu ft", Type: "Double door", Inverter: "Yes" });
+    expect(deriveSpecs("LG F2Y1VYP6J 9 kg Front Load Washing Machine (Inverter DD, Steam)", "washing-machines")).toEqual({ Capacity: "9 kg", Type: "Front load automatic", Inverter: "Yes" });
   });
 });

@@ -73,7 +73,7 @@ const BRANDS = [
   "Thermalright", "ID-Cooling", "DeepCool", "Cooler Master", "Lian Li", "NZXT", "Arctic", "Noctua", "be quiet!", "Super Flower", "Seasonic", "Thermaltake", "Antec", "FSP", "Gamdias", "Montech",
   "Thunder", "Boost", "Ease", "Sonic", "AMS", "Darkflash", "KTC", "Dell", "HP", "Lenovo", "Acer", "LG", "ViewSonic", "BenQ", "AOC", "Philips", "Xiaomi", "Huawei",
   "Fantech", "Attack Shark", "Aula", "Logitech", "Razer", "Redragon", "SteelSeries", "Glorious", "Royal Kludge", "Bloody", "A4Tech", "Rapoo", "Ugreen", "Baseus", "Anker",
-  "Haier", "Gree", "Dawlance", "Orient", "PEL", "Kenwood", "TCL", "Changhong Ruba", "EcoStar", "Panasonic", "Sony", "Midea", "Super Asia", "Anex", "Gaba National", "National", "Westpoint", "Black+Decker", "Pak Fan", "GFC", "Royal", "Younas", "Lahore Fan", "Infinix", "Tecno", "Vivo", "Oppo", "Realme", "Apple", "Nothing", "Honor", "Motorola",
+  "Haier", "Gree", "Dawlance", "Orient", "PEL", "Kenwood", "Candy", "Homage", "Denx", "Sogo", "Itel", "Crown", "Sencor", "Braun", "Geepas", "Tamoor", "Khurshid", "Nasgas", "Forno", "BinBazz", "E-Lite", "Boss", "Haley", "Nobel", "Kenstar", "Inverex", "TCL", "Changhong Ruba", "EcoStar", "Panasonic", "Sony", "Midea", "Super Asia", "Anex", "Gaba National", "National", "Westpoint", "Black+Decker", "Pak Fan", "GFC", "Royal", "Younas", "Lahore Fan", "Infinix", "Tecno", "Vivo", "Oppo", "Realme", "Apple", "Nothing", "Honor", "Motorola",
 ];
 const BRAND_BY_KEY = new Map(BRANDS.map((b) => [b.toLowerCase().replace(/[^a-z0-9]/g, ""), b]));
 
@@ -113,13 +113,13 @@ export const CATEGORY_RULES: { slug: string; scope: "pc" | "home" | "any"; test:
   { slug: "monitors", scope: "pc", test: /\b(monitors?|display)\b/i, not: /\b(arm|stand|mount|bracket|light ?bar|cable|cleaner|headphones?)\b/i },
   { slug: "keyboards-mice", scope: "pc", test: /\b(keyboards?|mouse|mice|keycaps?)\b/i, not: /\b(mouse ?pad|mousepad|desk ?mat|wrist|bungee|cable|stand)\b/i },
   { slug: "audio", scope: "any", test: /\b(headphones?|headsets?|earbuds|earphones?|soundbars?|speakers?|home theat(er|re))\b/i, not: /\b(stand|hanger|holder|cable|adapter|cover|case)\b/i },
-  { slug: "televisions", scope: "home", test: /\b(led tv|smart tv|televisions?|qled|uhd tv|\d{2}["”]? ?(inch)? (led|uhd|qled|oled|smart))\b/i, not: /\b(mount|bracket|stand|remote|box|stick)\b/i },
-  { slug: "mobile-phones", scope: "home", test: /\b(mobile phones?|smartphones?)\b/i, not: /\b(cover|case|charger|cable|holder|protector)\b/i },
+  { slug: "televisions", scope: "home", test: /\b(led tvs?|smart tvs?|google tv|android tv|televisions?|qled|uhd tv|\d{2}["”″]? ?(inch(es)?)? (led|uhd|qled|oled|smart))\b/i, not: /\b(mount|bracket|stand|remote|box|stick|cable|cover)\b/i },
+  { slug: "mobile-phones", scope: "home", test: /\b(mobile phones?|smartphones?|android phones?|feature phones?|featured phones?|iphones? \d+|(infinix|tecno|itel|vivo|oppo|realme|redmi|honor|nokia|motorola|samsung galaxy)\b.*\b\d+\s?gb)\b/i, not: /\b(cover|case|charger|cable|holder|protector|tv|tablet|tab|watch|buds|earbuds|power bank)\b/i },
   { slug: "air-conditioners", scope: "home", test: /\b(air conditioners?|split ac|inverter ac|window ac|portable ac|\d(\.\d)? ton)\b/i, not: /\b(stabili[sz]er|stand|bracket|remote|pipe|gas|cleaner|clamp)\b/i },
   { slug: "refrigerators", scope: "home", test: /\b(refrigerators?|fridge|freezers?)\b/i, not: /\b(water dispenser|stabili[sz]er|stand|mat)\b/i },
   { slug: "washing-machines", scope: "home", test: /\b(washing machines?|washer|dryer|twin tub|top load|front load)\b/i, not: /\b(cover|stand|pipe|dishwasher)\b/i },
-  { slug: "fans", scope: "home", test: /\b(ceiling fans?|pedestal fans?|bracket fans?|floor fans?|table fans?|exhaust fans?|ac-?dc fans?|inverter fans?|stand fans?|wall fans?|tower fans?|rechargeable fans?)\b/i, not: /\b(regulator|capacitor|blade|motor)\b/i },
-  { slug: "kitchen", scope: "home", test: /\b(microwave|oven|air fryer|blender|juicer|kettle|food processor|chopper|mixer|toaster|sandwich maker|grill|coffee|cooktops?|hobs?|water dispenser|dishwasher|rice cooker|hand blender|mincer)\b/i, not: /\b(stand|cover|stabili[sz]er|tray|plate)\b/i },
+  { slug: "fans", scope: "home", test: /\b(ceiling fans?|pedestal fans?|bracket fans?|floor fans?|table fans?|exhaust fans?|ac-?dc fans?|inverter fans?|stand fans?|wall fans?|tower fans?|rechargeable fans?|velocity fans?|electric fans?|solar (charging )?fans?|charging fans?|air circulators?)\b/i, not: /\b(regulator|capacitor|blade|motor)\b/i },
+  { slug: "kitchen", scope: "home", test: /\b(microwave|oven|air fryer|blender|juicer|kettle|food processor|chopper|mixer|toaster|sandwich maker|grill|coffee|cooktops?|hobs?|water dispenser|dishwasher|rice cooker|hand blender|mincer|pressure cooker|slow cooker|multi cooker|kitchen robot)\b/i, not: /\b(stand|cover|stabili[sz]er|tray|plate)\b/i },
   { slug: "small-appliances", scope: "home", test: /\b(iron|garment steamer|vacuum|geysers?|heaters?|air purifier|hair dryer|straightener|trimmer|shaver|water heater|room cooler|air cooler)\b/i, not: /\b(stand|board|bag|filter|element|thermostat)\b/i },
 ];
 
@@ -140,6 +140,7 @@ export function categorize(info: { shopCategories?: string[]; productType?: stri
 export function isExcluded(name: string, shopCategories: string[] = []) {
   if (/\b(used|refurb(ished)?|open[- ]?box|pre[- ]?owned|second[- ]hand|b[- ]grade)\b/i.test(`${name} | ${shopCategories.join(" | ")}`)) return true;
   return /\b(bundle|combo|deal pack|gaming pc|pc build|prebuilt|pre-built|gift card|voucher|installation charges|warranty extension|extended warranty)\b/i.test(name)
+    || /\s\+\s/.test(name) // "AC + stabiliser", "Sandwich maker + kettle": two products sold together
     || /\bwindows\b.*\bkeys?\b|\bkeys?\b.*\bwindows\b|\boffice 20\d\d\b|\blicen[cs]e\b/i.test(name);
 }
 
@@ -254,8 +255,9 @@ export function deriveSpecs(rawName: string, category: string): Record<string, s
       break;
     }
     case "kitchen": {
-      set("Type", /air fryer microwave/i.test(n) ? "Microwave with air fryer" : /convection/i.test(n) ? "Convection microwave" : /grill/i.test(n) ? "Grill microwave" : /microwave/i.test(n) ? "Solo microwave" : /electric oven/i.test(n) ? "Electric oven" : /water dispenser/i.test(n) ? "Water dispenser" : undefined);
-      set("Capacity", first(n, /\b(\d{2})\s?(?:l|litres?|liters?)\b/i)?.concat(" litres"));
+      set("Type", /air fryer microwave/i.test(n) ? "Microwave with air fryer" : /convection/i.test(n) ? "Convection microwave" : /grill/i.test(n) ? "Grill microwave" : /microwave/i.test(n) ? "Solo microwave" : /electric oven/i.test(n) ? "Electric oven" : /water dispenser/i.test(n) ? "Water dispenser" : /twin air fryer|dual.*air fryer/i.test(n) ? "Dual-basket air fryer" : /air fryer/i.test(n) ? "Air fryer" : /pressure cooker/i.test(n) ? "Electric pressure cooker" : undefined);
+      set("Capacity", first(n, /\b(\d+(?:\.\d)?)\s?-?\s?(?:l|litres?|liters?|litre)\b/i)?.concat(" litres"));
+      set("Power", first(n, /\b(\d{3,4})\s?w\b/i)?.concat("W"));
       if (/water dispenser/i.test(n)) {
         set("Taps", first(n, /\b(\d)\s?taps?\b/i)?.concat(" taps"));
         set("Loading", /bottom load/i.test(n) ? "Bottom load" : undefined);
@@ -264,9 +266,45 @@ export function deriveSpecs(rawName: string, category: string): Record<string, s
       }
       break;
     }
+    case "televisions": {
+      set("Screen", first(n, /\b(\d{2})\s?(?:-?\s?inch(?:es)?|["”″])/i)?.concat(" inch") ?? first(n, /\b(?:tv|led)\s(\d{2})\b|\b(\d{2})\s?(?:led|qled|uhd)\b/i)?.concat(" inch"));
+      set("Resolution", /\b(4k|uhd)\b/i.test(n) ? "4K UHD" : /\b(fhd|full hd|2k)\b/i.test(n) ? "Full HD" : /\bhd\b/i.test(n) ? "HD" : undefined);
+      set("Panel", /\bqled\b/i.test(n) ? "QLED" : /\boled\b/i.test(n) ? "OLED" : /mini ?led/i.test(n) ? "Mini LED" : "LED");
+      set("Smart TV", /google tv/i.test(n) ? "Google TV" : /android/i.test(n) ? "Android TV" : /smart|webos|tizen/i.test(n) ? "Yes" : undefined);
+      break;
+    }
+    case "mobile-phones": {
+      const pair = n.match(/\b(\d+)\s?gb\s?[-/+]\s?(\d+)\s?gb\b/i);
+      const ram = first(n, /\b(\d+)\s?gb\s?ram\b/i) ?? (pair ? String(Math.min(+pair[1], +pair[2])) : undefined);
+      const storage = first(n, /\b(\d+)\s?gb\b(?!\s?ram)/i) ?? (pair ? String(Math.max(+pair[1], +pair[2])) : undefined);
+      set("RAM", ram?.concat(" GB"));
+      set("Storage", storage && storage !== ram ? `${storage} GB` : pair ? `${Math.max(+pair[1], +pair[2])} GB` : undefined);
+      set("Network", /\b5g\b/i.test(n) ? "5G" : undefined);
+      break;
+    }
+    case "refrigerators": {
+      set("Capacity", first(n, /\b(\d+(?:\.\d)?)\s?(?:cubic feet|cu\.? ?ft|cft)\b/i)?.concat(" cu ft") ?? first(n, /\b(\d{3})\s?l\b/i)?.concat(" litres"));
+      set("Type", /no[- ]frost/i.test(n) ? "No frost" : /freezer/i.test(n) ? "Deep freezer" : /single door|mini|room/i.test(n) ? "Single door" : "Double door");
+      set("Inverter", /inverter/i.test(n) ? "Yes" : undefined);
+      set("Door", /glass door|\bgd\b/i.test(n) ? "Glass door" : undefined);
+      break;
+    }
+    case "washing-machines": {
+      set("Capacity", first(n, /\b(\d+(?:\.\d)?)\s?-?\s?kg\b/i)?.concat(" kg"));
+      set("Type", /front load/i.test(n) ? "Front load automatic" : /top load|automatic/i.test(n) ? "Top load automatic" : /twin tub/i.test(n) ? "Twin tub" : /single tub/i.test(n) ? "Single tub" : undefined);
+      set("Dryer", /dryer/i.test(n) ? "Built-in dryer" : undefined);
+      set("Inverter", /inverter/i.test(n) ? "Yes" : undefined);
+      break;
+    }
+    case "small-appliances": {
+      set("Type", /garment steamer/i.test(n) ? "Garment steamer" : /steam iron/i.test(n) ? "Steam iron" : /dry iron|automatic iron/i.test(n) ? "Dry iron" : /air purifier/i.test(n) ? "Air purifier" : /vacuum/i.test(n) ? "Vacuum cleaner" : /geyser|water heater/i.test(n) ? "Water heater" : undefined);
+      set("Power", first(n, /\b(\d{3,4})\s?w\b/i)?.concat("W"));
+      break;
+    }
     case "fans": {
       set("Size", first(n, /\b(\d{2})\s?-?\s?(?:inch|["”])/i)?.concat(" inch"));
-      set("Motor", /inverter|eco|ac-?dc|dc\b/i.test(n) ? "Inverter (energy saving)" : "AC copper motor");
+      set("Type", /tower/i.test(n) ? "Tower fan" : /pedestal|stand/i.test(n) ? "Pedestal fan" : /ceiling/i.test(n) ? "Ceiling fan" : /velocity|circulator/i.test(n) ? "Floor fan" : /rechargeable|solar|charging/i.test(n) ? "Rechargeable fan" : undefined);
+      set("Motor", /inverter|eco|ac-?dc|dc\b/i.test(n) ? "Inverter (energy saving)" : /ceiling/i.test(n) ? "AC copper motor" : undefined);
       break;
     }
     default: {

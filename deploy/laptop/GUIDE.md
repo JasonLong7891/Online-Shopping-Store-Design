@@ -159,13 +159,13 @@ When a new version adds products (for example the Computer parts section, or the
 - Windows: `.\add-new-products.ps1`
 
 ### Pull every product from other shops (web importer)
-This reads the public product feeds of TechMatched, RB Tech N Games, BuyersPK and Powerhouse Express. Together they list thousands of processors, graphics cards, motherboards, RAM, SSDs, power supplies, cases, coolers, monitors, keyboards and mice, ACs, ovens and fans. It adds the new products to your store with their photo, price and opening stock. It skips used, refurbished and open-box items, bundles and prebuilt PCs, out-of-stock items, and anything that isn't one of your categories.
+This reads the public product feeds of 10 shops: TechMatched, RB Tech N Games and BuyersPK for computer parts; Surmawala, Al-Fatah Electronics, Friends Home and Powerhouse Express for TVs, phones and appliances; and the E-Lite, GFC Fans and Royal Fans brand stores. Together they list thousands of products, from graphics cards and SSDs to LED TVs, phones, fridges, washing machines, ACs, air fryers, irons and fans. It adds the new products to your store with their photo, price and opening stock. It skips used, refurbished and open-box items, bundles and prebuilt PCs, out-of-stock items, and anything that isn't one of your categories.
 - First see what it would add: `./import-web-products.sh --dry-run` (Windows: `.\import-web-products.ps1 --dry-run`)
 - Then import: `./import-web-products.sh` (Windows: `.\import-web-products.ps1`). It takes a few minutes because it waits between requests.
 - Optional: `--per-category 40` caps how many new products each category gets, `--source techmatched` reads one shop, and `--update-prices` refreshes prices of products added by earlier imports.
 
 Good to know:
-- It reads each shop's robots.txt first and skips a shop that doesn't allow it. That's why Daraz isn't included.
+- It reads each shop's robots.txt first and skips a shop that doesn't allow it. Several shops couldn't be included: Daraz and Umar Electronics (their robots.txt rules forbid it), AYS Online, PEL and M&S Electronics (they block automated requests), Japan Electronics and Bismillah Electronics (their logo is on every photo), and PriceOye, Shophive, Telemart, Naheed and others (no open product feed). The full list with reasons is at the top of `packages/db/src/web-sources.ts`.
 - Prices are those shops' prices on the day you import. Set your own in the admin: open **Stock**, type the new price in the Price column and press Save. The "price source" link under each imported product opens the shop it came from.
 - Photos load from those shops' websites. Before going live, use your own photos or check you're allowed to use theirs.
 - To add another shop, edit `packages/db/src/web-sources.ts`. Any WooCommerce or Shopify shop works.

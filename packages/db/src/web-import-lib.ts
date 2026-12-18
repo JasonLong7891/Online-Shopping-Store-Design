@@ -108,6 +108,14 @@ interface ShopifyProduct {
   variants?: { price?: string; available?: boolean }[]; images?: { src?: string }[];
 }
 
+/** Shopify's image server resizes on request: 800px is plenty for the shop and much lighter than a 3000px original. */
+export function shopifyImage(src?: string) {
+  if (!src) return src;
+  const url = src.replace(/^\/\//, "https://");
+  if (!/^https:\/\/cdn\.shopify\.com\//.test(url) || /[?&]width=/.test(url)) return url;
+  return `${url}${url.includes("?") ? "&" : "?"}width=800`;
+}
+
 /** Shopify /products.json -> items. Uses the cheapest available variant. */
 export function parseShopify(json: unknown, source: WebSource): ParsedFeed {
   const list = ((json as { products?: ShopifyProduct[] })?.products ?? []);
@@ -116,10 +124,13 @@ export function parseShopify(json: unknown, source: WebSource): ParsedFeed {
     const prices = available.map((v) => Number(v.price ?? 0)).filter((n) => n > 0);
     const tags = Array.isArray(p.tags) ? p.tags : (p.tags ?? "").split(",").map((s) => s.trim());
     return {
-      // product_type is the shop's own category; tags are too noisy to categorise by, but they still flag used stock.
-      name: p.title ?? "", vendor: p.vendor, productType: p.product_type, shopCategories: [], tags,
+      // product_type is the shop's own category. Tags are noisy, so they only count where the shop files
+      // products by tag (useTags); they always flag used stock.
+      name: p.title ?? "", vendor: source.brandFromName ? null : p.vendor,
+      productType: p.product_type && p.product_type !== "-" ? p.product_type : null,
+      shopCategories: source.useTags ? tags.filter((t) => !/^(sale|new|offer|popular|high|online|non-sda|\d+% ?sale|new-sale|brand_.*|erp_.*)$/i.test(t)) : [], tags,
       price: prices.length ? Math.min(...prices) : 0, inStock: available.length > 0,
-      image: p.images?.[0]?.src?.replace(/^\/\//, "https://"), url: `${source.base}/products/${p.handle ?? ""}`,
+      image: shopifyImage(p.images?.[0]?.src), url: `${source.base}/products/${p.handle ?? ""}`,
     };
   }));
 }

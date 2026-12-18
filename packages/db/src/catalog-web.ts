@@ -2,7 +2,8 @@
  * Real products collected from Pakistani retailers' public product feeds (December 2026), with their
  * shelf prices and the retailers' own product photos:
  *   TechMatched (techmatched.pk) and RB Tech N Games (rbtechngames.com), two of the PC shops Dhoondlai
- *   compares; Powerhouse Express (powerhouseexpress.com.pk) for appliances.
+ *   compares; Powerhouse Express (powerhouseexpress.com.pk) and Surmawala (surmawala.pk) for TVs, phones
+ *   and appliances.
  * Loaded by the sample data (seed.ts) and by add-products.ts. To pull every product those shops list,
  * run the web importer (import-web.ts, `pnpm db:import-web`).
  *
@@ -17,6 +18,9 @@ const RB = "https://rbtechngames.com/wp-content/uploads/";
 const RBP = "https://rbtechngames.com/shop-2/computers/";
 const PH = "https://cdn.shopify.com/s/files/1/0726/3541/6891/files/";
 const PHP = "https://powerhouseexpress.com.pk/products/";
+// Surmawala's originals are up to 1200px; Shopify's image server sends an 800px copy.
+const SW = (path: string) => `https://cdn.shopify.com/s/files/1/0829/6490/6267/${path}&width=800`;
+const SWP = "https://www.surmawala.pk/products/";
 
 type Row = [name: string, brand: string, price: number, image: string, source: string];
 const group = (category: string, rows: Row[]): WebItem[] => rows.map(([name, brand, price, image, source]) => ({ name, brand, category, price, image, source }));
@@ -140,6 +144,58 @@ export const WEB_PRODUCTS: WebItem[] = [
     ["Gree Airy Pro GS-12AITH24S T3 1.0 Ton Inverter Split AC", "Gree", 217480, PH + "gree-airy-pro-gs-12aith24s-t3-1-0-ton-t3-inverter-split-ac_11c041b3-0c88-47e4-8d77-af03842b564f.webp?v=1779152146", PHP + "gree-airy-pro-gs-12aith24s-t3-1-0-ton-t3-inverter-split-ac"],
     ["Gree Airy Pro GS-24AITH24S T3 2.0 Ton Inverter Split AC", "Gree", 329060, PH + "gree-airy-pro-gs-24aith24s-t3-2-0-ton-inverter-split-ac_1fde313b-37b3-44a3-bf93-2737b76b9fa2.webp?v=1779152214", PHP + "gree-airy-pro-gs-24aith24s-t3-2-0-ton-inverter-split-ac"],
   ]),
+  ...group("televisions", [
+    ["Candy C32H5X 32-inch Google TV (Bezel-less)", "Candy", 41499, SW("files/candy-32.png?v=1784979485"), SWP + "candy-the-italian-style-by-haier-32-c32h5x-google-tv-bazel-less"],
+    ["Dawlance 32-inch Kore Series Google TV", "Dawlance", 45499, SW("files/32-kore.png?v=1769766646"), SWP + "dawlance-32-kore-series-google-tv-latest-model"],
+    ["Candy C43H5X 43-inch Google TV (Bezel-less)", "Candy", 63999, SW("files/candy-43.png?v=1784979745"), SWP + "candy-the-italian-style-by-haier-new-launch-43-c43h5x-google-tv-bazel-less"],
+    ["Dawlance 43-inch Kore FHD Google LED TV", "Dawlance", 78999, SW("files/32-kore.png?v=1769766646"), SWP + "dawlance-43-43-kore-fhd-google-tv-led-led-tv"],
+    ["Dawlance 55-inch PrisMAX QLED Google TV", "Dawlance", 105999, SW("files/prisamax.png?v=1784981166"), SWP + "dawlance-55inch-prismax-qled-google-tv-55-qled"],
+    ["Dawlance 55-inch Canvas X 4K UHD Google LED TV", "Dawlance", 106999, SW("files/canvas-x-50_5e234dd8-4690-4fe5-8fc7-ae39aa114a75.png?v=1795600469"), SWP + "dawlance-55-inch-canvas-x-uhd-google-led-tv"],
+  ]),
+  ...group("mobile-phones", [
+    ["Infinix Smart 20 (4GB RAM, 128GB)", "Infinix", 48499, SW("files/smart-20-2.png?v=1780129107"), SWP + "infinix-smart-20-128gb-4gb-ram"],
+    ["Infinix Hot 60i (6GB RAM, 128GB)", "Infinix", 58499, SW("files/60i-1.png?v=1757920142"), SWP + "infinix-hot-60i-128gb-6gb-ram"],
+    ["Tecno Spark 50 (6GB RAM, 128GB)", "Tecno", 60999, SW("files/s50-2.png?v=1780128691"), SWP + "tecno-spark-50-128gb-6gb-ram"],
+    ["Infinix Note 60 Edge 5G (8GB RAM, 256GB)", "Infinix", 97999, SW("files/edge-5.png?v=1777357073"), SWP + "infinix-note-60-edge-5g-256gb-8gb-ram"],
+    ["Infinix Note 60 Pro (8GB RAM, 256GB)", "Infinix", 136999, SW("files/60-pro-4.png?v=1777357628"), SWP + "infinix-note-60-pro-8gb-256gb"],
+  ]),
+  ...group("refrigerators", [
+    ["Dawlance 9101 Single Door Mini Refrigerator 4 cu ft", "Dawlance", 41999, SW("files/9101-Single-Door-White.png?v=1795867315"), SWP + "dawlance-9101-single-door-mini-refrigerator-4-cubic-feet-bedroom-size-1"],
+    ["Haier HRF-186EBS E-Star Double Door Refrigerator 6.5 cu ft", "Haier", 48999, SW("files/186-EBS.jpg?v=1776870666"), SWP + "haier-hrf-186ebs-e-star-double-door-6-5-cft"],
+    ["Haier HRF-246 IPPA Two Door Inverter Refrigerator", "Haier", 72999, SW("files/haier-246-ipppa.png?v=1791977859"), SWP + "haier-two-door-inverter-refrigerator-model-hrf-246-ippa"],
+    ["Homage 47332 GD Glass Door Double Door Refrigerator 9 cu ft", "Homage", 72999, SW("files/47222.png?v=1785221634"), SWP + "homage-refrigerator-47332-gd-glass-door-double-door-refrigerator-9cft"],
+    ["Dawlance 9191 Acce Coral Red Refrigerator 16 cu ft", "Dawlance", 99999, SW("files/9178-ace-corel.png?v=1754727043"), SWP + "dawlance-9191-refrigerator-acce-coral-red-16-cubic-feet-hybrid-cooling-technology-6-days-longest-colling-retention"],
+    ["Dawlance 91999 Acce Pro Inverter Double Door Refrigerator 20 cu ft (Crimson Red)", "Dawlance", 118999, SW("files/91999-ace-pro.png?v=1790595526"), SWP + "dawlance-91999-acce-pro-inverter-refrigerator-crimson-red-20-cu-ft-lvs-direct-cool-energy-saving-double-door"],
+    ["Dawlance 91999 Avante+ IoT Double Door Refrigerator 20 cu ft (Silky Black)", "Dawlance", 132999, SW("files/Dawlance_91999_Avante_IoT_Silky_Black_Double_Door_Refrigerator_-_20_CFT.png?v=1790063546"), SWP + "dawlance-91999-avante-iot-silky-black-double-door-refrigerator-20-cft"],
+    ["Dawlance DMD-7951 INOX No Frost Inverter Refrigerator", "Dawlance", 209999, SW("files/DAWLANCE_NO_FROST_INVERTER_REFRIGERATOR_Model_DMD-7951_INOX.png?v=1792058874"), SWP + "dawlance-no-frost-inverter-refrigerator-model-dmd-7951-inox"],
+    ["Samsung RT42CG6420S9 411L No Frost Top Mount Refrigerator", "Samsung", 254999, SW("files/samsung-ref.png?v=1793356599"), SWP + "samsung-rt42cg6420s9rt-411-l-no-frost-top-mount-refrigerator-with-optimal-fresh"],
+  ]),
+  ...group("washing-machines", [
+    ["Kenwood KWM-899W 8kg Single Tub Washing Machine", "Kenwood", 21999, SW("files/890.jpg?v=1751463965"), SWP + "kenwood-8kg-single-tub-washing-machine-kwm-899w"],
+    ["PEL PWMS 8050 8kg Washing Machine", "PEL", 23499, SW("files/pel-8050.jpg?v=1754730264"), SWP + "pel-washing-machine-pwms-8050-8kg"],
+    ["Dawlance DW 10095 10kg Twin Tub Washing Machine", "Dawlance", 30999, SW("files/10095.png?v=1791442869"), SWP + "dawlance-dw-10095-10-kg-twin-tub-washing-machine-1"],
+    ["Homage HWM-49102 GD 10kg Twin Tub Washing Machine", "Homage", 30999, SW("files/49102gd.png?v=1795855133"), SWP + "homage-twin-tub-washing-machine-hwm-49102-gd-10kg"],
+    ["Dawlance DWT 255 8kg Top Load Automatic Washing Machine", "Dawlance", 53499, SW("files/dawlance-255.png?v=1785143902"), SWP + "dawlance-dwt-255-top-load-washing-machine-8kg-1"],
+    ["Haier HW80-BP12929S6 8kg Front Load Automatic Washing Machine", "Haier", 144999, SW("files/HW80-BP12929S6.png?v=1796375942"), SWP + "haier-8kg-fully-automatic-front-load-hw-80-bp12929s6"],
+    ["Haier HW120-BP12357S8 12kg Front Load Automatic Washing Machine", "Haier", 164999, SW("files/HAIER-10KG-AUTOMATIC-FRONT-LOAD-WASHING-MACHINE-Model-HW100-BP12357S8.png?v=1785913999"), SWP + "haier-12kg-automatic-front-load-washing-machine-model-hw120-bp12357s8"],
+    ["LG F2Y1VYP6J 9kg Front Load Inverter Washing Machine with Steam", "LG", 196999, SW("files/LG-F2Y1VYP6J.jpg?v=1796408394"), SWP + "lg-f2y1vyp6j-9-kg-front-load-washing-machine-inverter-dd-steam"],
+    ["LG F2V5PGPT2 8.5kg Front Load Inverter Washer and Dryer", "LG", 225999, SW("files/LG-F2V5PGP2T.jpg?v=1796408662"), SWP + "lg-8-5kg-front-load-automatic-inverter-washer-dryer-f2v5pgpt2"],
+  ]),
+  ...group("fans", [
+    ["E-Lite Velocity Fan EVF-08", "E-Lite", 7409, SW("products/e-lite_velocity_fan_evf-08.jpg?v=1754727701"), SWP + "e-lite-velocity-fan-evf-08"],
+    ["Itel IF AC16 16-inch Electric Fan (White)", "Itel", 9899, SW("files/white-lite.png?v=1769495781"), SWP + "itel-electric-fan-16-if-ac16-white"],
+    ["E-Lite Velocity Fan EVF-20 (Black)", "E-Lite", 14399, SW("products/evf-20.jpg?v=1754727699"), SWP + "e-lite-velocity-fan-evf-20-black"],
+    ["Anex AG-9087 Deluxe Tower Fan and Air Cooler", "Anex", 20766, SW("files/ANEX_Deluxe_Tower_Fan_Air_Cooler_AG-9087_New.jpg?v=1783534344"), SWP + "anex-deluxe-tower-fan-air-cooler-ag-9087"],
+    ["Sogo JPN 650 R Rechargeable Fan", "Sogo", 21399, SW("files/650r-2.jpg?v=1736154612"), SWP + "sogo-rechargeable-fan-jpn-650-r"],
+    ["E-Lite ETF-002 38-inch Tower Fan (Black)", "E-Lite", 25499, SW("files/et002.jpg?v=1754727692"), SWP + "etf-002-tower-fan-38-inch-black"],
+  ]),
+  ...group("small-appliances", [
+    ["Gaba National GN-1155 Handy Garment Steamer", "Gaba National", 7499, SW("files/1155.png?v=1754727783"), SWP + "gaba-national-handy-garment-steamer-gn-1155"],
+    ["Westpoint WF-1253 Deluxe Handy Garment Steamer", "Westpoint", 8400, SW("files/1253.png?v=1764223869"), SWP + "westpoint-deluxe-handy-garment-steamer-wf-1253"],
+    ["Westpoint WF-1353 Professional Handy Garment Steamer", "Westpoint", 8562, SW("files/1353.png?v=1757058562"), SWP + "westpoint-professional-handy-garment-steamer-wf-1353"],
+    ["Gaba National GN-1159 Garment Steamer", "Gaba National", 17628, SW("files/Gaba-National-Garment-Steamer-GN-1159.jpg?v=1754727774"), SWP + "gaba-national-garment-steamer-gn-1159"],
+    ["Braun TexStyle 5 TS 510 Steam Iron (White)", "Braun", 24224, SW("files/510.png?v=1754736154"), SWP + "braun-texstyle-5-steam-iron-ts-510-white-made-in-hungary"],
+  ]),
   ...group("kitchen", [
     ["Haier HGL-20 Solo Microwave Oven 20L", "Haier", 16200, PH + "haier-hgl-20-solo-series-microwave-oven2_fd3ac1c1-8ddf-467c-b9ec-e6fe8421637b.webp?v=1748305745", PHP + "haier-hgl-20-solo-series-microwave-oven"],
     ["Dawlance DW-210 Solo Heating Microwave Oven", "Dawlance", 18840, PH + "dawlance-dw-210-solo-heating-microwave-oven_ab3e7d9f-9e3e-4daa-90ae-96fcf7345a84.webp?v=1748910825", PHP + "dawlance-dw-210-solo-heating-microwave-oven"],
@@ -156,5 +212,12 @@ export const WEB_PRODUCTS: WebItem[] = [
     ["Dawlance WD-1060 Water Dispenser with Refrigerator", "Dawlance", 43200, PH + "dawlance-wd-1060-water-dispenser-with-refrigerator_c0cb0f66-0e3f-4034-a35b-380305509a2d.webp?v=1747873748", PHP + "dawlance-wd-1060-water-dispenser-with-refrigerator"],
     ["Dawlance WD-1051 Glass Door Water Dispenser", "Dawlance", 45600, PH + "dawlance-wd-1051-glass-door-water-dispenser_389725ff-00b4-4251-b7b0-393d6457c682.webp?v=1770253306", PHP + "dawlance-wd-1051-glass-door-water-dispenser"],
     ["Dawlance DBD-1035 Bottom Load Glass Door Water Dispenser", "Dawlance", 55200, PH + "dawlance-dbd-1035-bottom-load-glass-door-water-dispenser_d2174485-0c76-4f0d-8e72-9966a25596ef.webp?v=1747873604", PHP + "dawlance-dbd-1035-bottom-load-glass-door-water-dispenser"],
+    ["Haier HAF50MB 5L Air Fryer 1500W", "Haier", 17499, SW("files/50mb.png?v=1777124761"), SWP + "haier-air-fryer-haf50mb-5-liter-1500w-1"],
+    ["Philips NA110/00 1000 Series 3.2L Air Fryer", "Philips", 20999, SW("files/NA110.png?v=1754730362"), SWP + "philips-1000-series-air-fryer-1300w-3-2-liter-capacity-na110-00"],
+    ["Westpoint WF-7253 Deluxe Air Fryer", "Westpoint", 22816, SW("files/westpoint-7253-airfrer.jpg?v=1796145488"), SWP + "westpoint-deluxe-air-fryer-wf-7253"],
+    ["Philips NA120/00 4.2L Air Fryer", "Philips", 26499, SW("files/NA120_78dd601d-d326-45de-b8a2-21a22479c772.png?v=1768210223"), SWP + "philips-air-fryer-na120-00-uses-up-to-90-less-fat-1500w-4-2-liter-with-rapid-air-technology-1"],
+    ["Anex AG-2187 Electric Pressure Cooker", "Anex", 26844, SW("files/ANEX_Electric_Pressure_Cooker_AG-2187.png?v=1795779739"), SWP + "anex-electric-pressure-cooker-ag-2187"],
+    ["Kenwood HFP76 7.5L XXXL Air Fryer", "Kenwood", 33999, SW("files/hfp76.jpg?v=1793805190"), SWP + "kenwood-hfp76-xxxl-7-5-liter-air-fryer"],
+    ["Kenwood HFP70 8L Digital Twin Air Fryer", "Kenwood", 50999, SW("files/Kenwood-HFP-70BK-Air-Fryer.png?v=1792476312"), SWP + "kenwood-digital-twin-air-fryer-hfp70-000bk-4l-4l-capacity"],
   ]),
 ];
