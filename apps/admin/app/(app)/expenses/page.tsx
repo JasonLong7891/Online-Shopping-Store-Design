@@ -81,7 +81,7 @@ export default async function Expenses({ searchParams }: { searchParams: Promise
                 <tr key={p.id}><td className="td font-semibold">{d.item}<div className="text-xs font-normal capitalize text-mut">{d.category}</div></td><td className="td">{store}</td><td className="td text-mut">{d.payee}</td>
                   <td className="td">{new Date(dueDate).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</td><td className="td text-right num">{rs(p.amount)}</td>
                   <td className="td">{paid ? <span className="pill-ok">✓ Paid {p.paidAt ? new Date(p.paidAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : ""}</span>
-                    : mgr ? <form action={payDue} className="flex items-center gap-2"><input type="hidden" name="id" value={p.id} /><span className={dueDate < t ? "pill-bad" : "pill-warn"}>{dueDate < t ? "Late" : "Upcoming"}</span><button className="text-xs font-semibold text-brand">Mark paid</button></form>
+                    : mgr ? <form action={payDue} className="flex items-center gap-2"><input type="hidden" name="id" value={p.id} /><span className={dueDate < t ? "pill-bad" : "pill-warn"}>{dueDate < t ? "Late" : "Upcoming"}</span><button className="text-xs font-semibold text-brand-ink">Mark paid</button></form>
                     : <span className={dueDate < t ? "pill-bad" : "pill-warn"}>{dueDate < t ? "Late" : "Upcoming"}</span>}</td></tr>);
             })}</tbody></table>
         </div>

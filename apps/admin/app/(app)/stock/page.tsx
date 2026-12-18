@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { db, q, products, categories, storeStock, inArray, eq, asc } from "@/lib/db";
 import { rs, rsShort } from "@store/core";
-import { StatusPill } from "@store/ui";
+import { ProductImage, StatusPill } from "@store/ui";
 import { getScope, audit } from "@/lib/session";
 import { PageHead } from "@/components/page-head";
 import { Flash } from "@/components/flash";
@@ -53,7 +53,7 @@ export default async function StockPage({ searchParams }: { searchParams: SP }) 
           <tbody>
             {rows.map((r) => (
               <tr key={r.p.id} className="hover:bg-gray-50">
-                <td className="td"><span className="mr-2">{r.p.image}</span><b>{r.p.name}</b><div className="pl-7 text-xs text-mut">{r.p.sku} · {r.p.brand}</div></td>
+                <td className="td"><div className="flex items-center gap-3"><ProductImage sku={r.p.sku} image={r.p.image} name={r.p.name} className="size-10 shrink-0" imgClassName="p-0.5" fallbackSize="text-lg" /><div><b>{r.p.name}</b><div className="text-xs text-mut">{r.p.sku} · {r.p.brand}</div></div></div></td>
                 <td className="td text-mut">{r.cat}</td>
                 <td className="td text-right num">{rs(r.p.costPrice)}</td>
                 <td className="td text-right num">{rs(r.p.salePrice)}</td>

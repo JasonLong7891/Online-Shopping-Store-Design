@@ -92,7 +92,7 @@ export default async function Installments({ searchParams }: { searchParams: SP 
           <div className="max-h-[640px] overflow-auto">
             <table className="w-full"><thead className="sticky top-0 bg-white"><tr><th className="th w-8" /><th className="th">Plan</th><th className="th">Customer</th><th className="th">Product</th><th className="th text-right">Monthly</th><th className="th">Status</th><th className="th text-right">Overdue</th></tr></thead>
               <tbody>{list.map((p) => (
-                <tr key={p.id} className={cx("hover:bg-gray-50", p.id === selectedId && "bg-blue-50/60")}>
+                <tr key={p.id} className={cx("hover:bg-gray-50", p.id === selectedId && "bg-yellow-50/60")}>
                   <td className="td"><input type="checkbox" name="sel" value={p.id} className="size-4 accent-[var(--color-brand)]" /></td>
                   <td className="td font-bold"><Link href={`/installments?f=${f}&plan=${p.id}${sp.q ? `&q=${sp.q}` : ""}`}>{p.planNumber}</Link></td>
                   <td className="td"><Link href={`/installments?f=${f}&plan=${p.id}`}>{p.customer}</Link></td>

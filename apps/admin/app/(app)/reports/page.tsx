@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { rs, rsShort, today, monthStart, addMonths, addDays, pct } from "@store/core";
-import { Stat, StatusPill } from "@store/ui";
+import { ProductImage, Stat, StatusPill } from "@store/ui";
 import { getScope } from "@/lib/session";
 import * as R from "@/lib/reports";
 import { PageHead } from "@/components/page-head";
@@ -65,7 +65,7 @@ function Movers({ title, sub, rows, tag }: { title: string; sub: string; rows: A
     <div className="card overflow-x-auto">
       <div className="p-4"><b>{title}</b><p className="text-xs text-mut">{sub}</p></div>
       <table className="w-full"><thead><tr><th className="th">Product</th><th className="th text-right">Sold</th><th className="th text-right">Revenue</th><th className="th text-right">Profit</th><th className="th text-right">In stock</th><th className="th">Last sold</th><th className="th" /></tr></thead>
-        <tbody>{rows.map((m) => <tr key={m.id}><td className="td">{m.image} {m.name}</td><td className="td text-right font-bold num">{m.sold}</td><td className="td text-right num">{rsShort(m.revenue)}</td><td className="td text-right num">{rsShort(m.profit)}</td><td className="td text-right num">{m.stock}</td><td className="td text-mut">{m.lastSold ? new Date(m.lastSold).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "never"}</td><td className="td"><StatusPill status={tag(m)} /></td></tr>)}
+        <tbody>{rows.map((m) => <tr key={m.id}><td className="td"><div className="flex items-center gap-2.5"><ProductImage sku={m.sku} image={m.image} name={m.name} className="size-9 shrink-0" imgClassName="p-0.5" fallbackSize="text-base" />{m.name}</div></td><td className="td text-right font-bold num">{m.sold}</td><td className="td text-right num">{rsShort(m.revenue)}</td><td className="td text-right num">{rsShort(m.profit)}</td><td className="td text-right num">{m.stock}</td><td className="td text-mut">{m.lastSold ? new Date(m.lastSold).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "never"}</td><td className="td"><StatusPill status={tag(m)} /></td></tr>)}
           {!rows.length && <tr><td colSpan={7} className="td py-6 text-center text-mut">None</td></tr>}</tbody></table>
     </div>
   );

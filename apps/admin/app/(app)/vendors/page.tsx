@@ -48,7 +48,7 @@ export default async function Vendors({ searchParams }: { searchParams: Promise<
           <thead><tr><th className="th">Vendor</th><th className="th">City</th><th className="th">Main company</th><th className="th">Material</th><th className="th">Terms</th><th className="th text-right">Purchased</th><th className="th text-right">Paid</th><th className="th text-right">Due</th><th className="th">Next due</th></tr></thead>
           <tbody>{rows.map((r) => (
             <tr key={r.id} className="hover:bg-gray-50">
-              <td className="td"><Link href={`/vendors/${r.id}`} className="font-bold text-brand">{r.name}</Link><div className="text-xs text-mut">{r.contact_person} · {r.phone}</div></td>
+              <td className="td"><Link href={`/vendors/${r.id}`} className="font-bold text-brand-ink">{r.name}</Link><div className="text-xs text-mut">{r.contact_person} · {r.phone}</div></td>
               <td className="td">{r.city}</td><td className="td">{r.main_company}</td><td className="td max-w-[200px] truncate text-mut" title={r.material}>{r.material}</td>
               <td className="td">{r.default_terms === "credit" ? <span className="pill-info">Credit {r.credit_days}d</span> : <span className="pill-neutral">Cash</span>}</td>
               <td className="td text-right num">{rs(Number(r.purchased))}</td><td className="td text-right num">{rs(Number(r.paid))}</td>

@@ -4,6 +4,7 @@ import { db, q, vendors, purchases, purchaseItems, products, stores, vendorPayme
 import { rs, today } from "@store/core";
 import type { PayMethod } from "@store/core/server";
 import { getScope, audit } from "@/lib/session";
+import { ProductImage } from "@store/ui";
 import { PageHead } from "@/components/page-head";
 import { Flash } from "@/components/flash";
 import { run, s, i } from "@/lib/form";
@@ -47,7 +48,7 @@ export default async function Vendor({ params, searchParams }: { params: Promise
                 <span className="ml-auto text-sm">Total <b className="num">{rs(po.total)}</b> · paid <b className="num">{rs(po.amountPaid)}</b> · {due ? <b className={po.dueDate < t ? "text-red-700" : "text-amber-700"}>due {rs(due)} by {new Date(po.dueDate).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</b> : <span className="pill-ok">✓ settled</span>}</span>
               </div>
               <table className="mt-3 w-full"><thead><tr><th className="th">Item</th><th className="th text-right">Qty</th><th className="th text-right">Unit cost</th><th className="th">Made in</th><th className="th">Warranty</th></tr></thead>
-                <tbody>{items.filter((x) => x.i.purchaseId === po.id).map(({ i: it, p }) => <tr key={it.id}><td className="td">{p.image} {p.name}</td><td className="td text-right num">{it.qty}</td><td className="td text-right num">{rs(it.unitCost)}</td><td className="td">{it.yearOfManufacture}</td><td className="td">{it.warrantyMonths} months <span className="text-mut">· {it.warrantyDetails}</span></td></tr>)}</tbody></table>
+                <tbody>{items.filter((x) => x.i.purchaseId === po.id).map(({ i: it, p }) => <tr key={it.id}><td className="td"><div className="flex items-center gap-2.5"><ProductImage sku={p.sku} image={p.image} name={p.name} className="size-9 shrink-0" imgClassName="p-0.5" fallbackSize="text-base" />{p.name}</div></td><td className="td text-right num">{it.qty}</td><td className="td text-right num">{rs(it.unitCost)}</td><td className="td">{it.yearOfManufacture}</td><td className="td">{it.warrantyMonths} months <span className="text-mut">· {it.warrantyDetails}</span></td></tr>)}</tbody></table>
               <div className="mt-2 text-xs text-mut">Payments: {pays.filter((p) => p.purchaseId === po.id).map((p) => `${rs(p.amount)} ${p.method} on ${p.date}`).join(" · ") || "none yet"}</div>
               {due > 0 && (
                 <form action={pay} className="mt-3 flex flex-wrap items-end gap-2">

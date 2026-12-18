@@ -2,10 +2,11 @@
 import { useActionState, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { quotePlan, minDownPayment, rs, PLAN_MONTHS, cx } from "./client-utils";
-import { ProductArt } from "@store/ui";
+import { BadgeCheck, CreditCard, Landmark, Lock, Smartphone, Zap } from "lucide-react";
+import { ProductImage } from "@store/ui";
 import { placeOrder, type CheckoutState } from "./actions";
 
-interface Item { id: number; name: string; image: string; price: number; qty: number; eligible: boolean }
+interface Item { id: number; sku: string; name: string; image: string; price: number; qty: number; eligible: boolean }
 interface StoreOpt { id: number; name: string; city: string; ok: boolean }
 interface Props {
   buy: number | null; items: Item[]; total: number; stores: StoreOpt[]; eligible: boolean;
@@ -13,10 +14,10 @@ interface Props {
   me: { name: string; phone: string; city: string; address: string; cnic: string } | null;
 }
 const METHODS = [
-  { id: "card", label: "Debit / credit card", icon: "💳", note: "Visa, Mastercard, UnionPay" },
-  { id: "jazzcash", label: "JazzCash", icon: "🟥", note: "Wallet or app" },
-  { id: "easypaisa", label: "Easypaisa", icon: "🟩", note: "Wallet or app" },
-  { id: "raast", label: "Raast", icon: "⚡", note: "Instant bank transfer" },
+  { id: "card", label: "Debit / credit card", icon: <CreditCard className="size-4 text-gray-700" />, note: "Visa, Mastercard, UnionPay" },
+  { id: "jazzcash", label: "JazzCash", icon: <Smartphone className="size-4 text-red-600" />, note: "Wallet or app" },
+  { id: "easypaisa", label: "Easypaisa", icon: <Smartphone className="size-4 text-green-600" />, note: "Wallet or app" },
+  { id: "raast", label: "Raast", icon: <Zap className="size-4 text-yellow-600" />, note: "Instant bank transfer" },
 ];
 
 export function CheckoutForm({ buy, items, total, stores, eligible, initial, me }: Props) {
@@ -48,12 +49,12 @@ export function CheckoutForm({ buy, items, total, stores, eligible, initial, me 
           <AnimatePresence initial={false}>
             {mode === "installment" && (
               <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-                <div className="mt-4 rounded-xl bg-orange-50 p-4">
+                <div className="mt-4 rounded-xl border border-orange-100 bg-orange-50/70 p-4">
                   <div className="flex items-center justify-between text-sm"><span>Down payment</span><b className="num">{rs(quote.downPayment)} ({Math.round(quote.downPct * 100)}%)</b></div>
-                  <input type="range" min={0} max={Math.floor(total * 0.9)} step={100} value={Math.max(down, min)} onChange={(e) => setDown(Math.max(min, Number(e.target.value)))} className="mt-2 w-full accent-[var(--color-pay)]" aria-label="Down payment" />
+                  <input type="range" min={0} max={Math.floor(total * 0.9)} step={100} value={Math.max(down, min)} onChange={(e) => setDown(Math.max(min, Number(e.target.value)))} className="mt-2 w-full cursor-pointer accent-[var(--color-pay)]" aria-label="Down payment" />
                   <div className="mt-3 grid grid-cols-4 gap-2">
                     {PLAN_MONTHS.map((m) => (
-                      <button type="button" key={m} onClick={() => setMonths(m)} className={cx("rounded-lg border px-1 py-2 text-xs", m === months ? "border-ink bg-ink text-white" : "border-line bg-white")}>
+                      <button type="button" key={m} onClick={() => setMonths(m)} className={cx("rounded-xl border px-1 py-2 text-xs transition-all", m === months ? "border-transparent bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-md" : "border-gray-200 bg-white hover:border-orange-300")}>
                         <b className="block text-sm">{m} mo</b>{rs(quotePlan({ cashPrice: total, downPayment: quote.downPayment, months: m }).monthly)}
                       </button>
                     ))}
@@ -75,7 +76,7 @@ export function CheckoutForm({ buy, items, total, stores, eligible, initial, me 
             {!me && <Field label="Create a password (optional, to track orders)"><input name="password" type="password" autoComplete="new-password" className={cx("input", err("password"))} /></Field>}
           </div>
           {mode === "installment" && (
-            <div className="mt-4 rounded-xl border border-dashed border-line p-4">
+            <div className="mt-4 rounded-xl border border-dashed border-gray-300 bg-gray-50/60 p-4">
               <b className="text-sm">Guarantor</b><p className="text-xs text-mut">Someone who knows you and agrees to be contacted if payments are missed.</p>
               <div className="mt-3 grid gap-3 sm:grid-cols-3">
                 <Field label="Name"><input name="gName" className={cx("input", err("gName"))} /></Field>
@@ -88,25 +89,26 @@ export function CheckoutForm({ buy, items, total, stores, eligible, initial, me 
 
         <Step n={3} title={mode === "installment" ? "Pay the down payment with" : "Pay with"}>
           <div className="grid gap-3 sm:grid-cols-2">
-            {METHODS.map((m) => <Choice key={m.id} active={method === m.id} onClick={() => setMethod(m.id)} title={`${m.icon} ${m.label}`} note={m.note} />)}
+            {METHODS.map((m) => <Choice key={m.id} active={method === m.id} onClick={() => setMethod(m.id)} title={<span className="inline-flex items-center gap-2">{m.icon}{m.label}</span>} note={m.note} />)}
           </div>
-          <p className="mt-2 text-xs text-mut">Payments are processed by PayFast. We never see your card number or wallet PIN.</p>
+          <p className="mt-3 flex items-center gap-1.5 text-xs text-mut"><Lock className="size-3.5" />Payments are processed by PayFast. We never see your card number or wallet PIN.</p>
         </Step>
 
         <Step n={4} title="Pick up or deliver from">
           <div className="grid gap-3 sm:grid-cols-3">
-            {stores.map((s) => <Choice key={s.id} active={storeId === s.id} disabled={!s.ok} onClick={() => setStoreId(s.id)} title={s.name} note={s.ok ? `${s.city} · in stock` : "Not enough stock"} />)}
+            {stores.map((s) => <Choice key={s.id} active={storeId === s.id} disabled={!s.ok} onClick={() => setStoreId(s.id)} title={<span className="inline-flex items-center gap-2"><Landmark className="size-4 text-yellow-600" />{s.name}</span>} note={s.ok ? `${s.city} · in stock` : "Not enough stock"} />)}
           </div>
         </Step>
       </div>
 
-      <aside className="lg:sticky lg:top-40 h-fit space-y-4">
-        <div className="card p-5">
-          <b>Order summary</b>
-          <ul className="mt-3 space-y-3">
-            {items.map((i, k) => (
+      <aside className="lg:sticky lg:top-44 h-fit space-y-4">
+        <div className="card overflow-hidden">
+          <div className="border-b bg-yellow-50 p-4"><h2 className="text-lg font-semibold">Order summary</h2></div>
+          <div className="p-5">
+          <ul className="space-y-3">
+            {items.map((i) => (
               <li key={i.id} className="flex items-center gap-3 text-sm">
-                <ProductArt emoji={i.image} seed={k} className="size-12 shrink-0" size="text-2xl" />
+                <ProductImage sku={i.sku} image={i.image} name={i.name} className="size-14 shrink-0" imgClassName="p-1" fallbackSize="text-2xl" />
                 <span className="flex-1">{i.name} <span className="text-mut">× {i.qty}</span></span><b className="num">{rs(i.price * i.qty)}</b>
               </li>
             ))}
@@ -120,7 +122,8 @@ export function CheckoutForm({ buy, items, total, stores, eligible, initial, me 
           <button disabled={pending || !storeId} className={cx("mt-4 w-full py-3.5", mode === "installment" ? "btn-pay" : "btn-primary")}>
             {pending ? "Processing…" : `Pay ${rs(payNow)}`}
           </button>
-          <p className="mt-2 text-center text-xs text-mut">✅ You get an FBR-verified invoice with QR code</p>
+          <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-mut"><BadgeCheck className="size-3.5 text-green-600" />You get an FBR-verified invoice with QR code</p>
+          </div>
         </div>
       </aside>
     </form>
@@ -128,12 +131,12 @@ export function CheckoutForm({ buy, items, total, stores, eligible, initial, me 
 }
 
 function Step({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
-  return <section className="card p-5"><h2 className="mb-4 flex items-center gap-3 font-bold"><span className="grid size-7 place-items-center rounded-full bg-ink text-xs text-white">{n}</span>{title}</h2>{children}</section>;
+  return <section className="card p-5 md:p-6"><h2 className="mb-4 flex items-center gap-3 text-lg font-semibold"><span className="grid size-8 place-items-center rounded-full bg-gradient-to-br from-yellow-400 to-yellow-600 text-sm font-bold text-white shadow-sm">{n}</span>{title}</h2>{children}</section>;
 }
-function Choice({ active, disabled, onClick, title, note, accent }: { active: boolean; disabled?: boolean; onClick: () => void; title: string; note: string; accent?: boolean }) {
+function Choice({ active, disabled, onClick, title, note, accent }: { active: boolean; disabled?: boolean; onClick: () => void; title: React.ReactNode; note: string; accent?: boolean }) {
   return (
     <button type="button" disabled={disabled} onClick={onClick}
-      className={cx("rounded-xl border-2 p-3.5 text-left transition disabled:cursor-not-allowed disabled:opacity-40", active ? (accent ? "border-pay bg-orange-50" : "border-brand bg-blue-50") : "border-line bg-white hover:border-gray-300")}>
+      className={cx("rounded-xl border-2 p-3.5 text-left transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-40", active ? (accent ? "border-orange-500 bg-orange-50 shadow-sm" : "border-yellow-500 bg-yellow-50 shadow-sm") : "border-gray-100 bg-white hover:border-yellow-200")}>
       <b className="block text-sm">{title}</b><span className="text-xs text-mut">{note}</span>
     </button>
   );

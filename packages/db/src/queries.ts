@@ -173,7 +173,7 @@ export async function planWithSchedule(planId: number) {
     .where(eq(t.installmentPlans.id, planId));
   if (!row) return null;
   const schedule = await db.select().from(t.installmentSchedule).where(eq(t.installmentSchedule.planId, planId)).orderBy(asc(t.installmentSchedule.number));
-  const items = await db.select({ name: t.products.name, image: t.products.image }).from(t.saleItems).innerJoin(t.products, eq(t.products.id, t.saleItems.productId)).where(eq(t.saleItems.saleId, row.sale.id));
+  const items = await db.select({ name: t.products.name, image: t.products.image, sku: t.products.sku }).from(t.saleItems).innerJoin(t.products, eq(t.products.id, t.saleItems.productId)).where(eq(t.saleItems.saleId, row.sale.id));
   const followUps = await db.select({ f: t.followUps, user: t.users.name }).from(t.followUps).leftJoin(t.users, eq(t.users.id, t.followUps.userId)).where(eq(t.followUps.planId, planId)).orderBy(desc(t.followUps.createdAt));
   const paidTotal = schedule.reduce((s, r) => s + r.paidAmount, 0);
   return { ...row, schedule, items, followUps, paidTotal };
