@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { BadgeCheck, CalendarClock, ChevronRight, ClipboardList, CreditCard, MapPin, ShieldCheck, Store, Truck } from "lucide-react";
+import { ArrowLeftRight, BadgeCheck, CalendarClock, ChevronRight, ClipboardList, CreditCard, MapPin, ShieldCheck, Store, Truck } from "lucide-react";
 import { q } from "@store/db";
 import { rs, fromPerMonth } from "@store/core";
-import { PRODUCT_MEDIA, ProductGallery } from "@store/ui";
+import { PRODUCT_MEDIA, ProductGallery, ProductImage } from "@store/ui";
 import { AddToCart } from "@/components/add-to-cart";
 import { ProductBuy } from "@/components/product-buy";
+import { CompareToggle } from "@/components/compare-toggle";
 
 type P = Promise<{ slug: string }>;
 
@@ -21,6 +22,7 @@ export default async function ProductPage({ params }: { params: P }) {
   const total = p.stock.reduce((s, r) => s + r.qty, 0);
   const specs = Object.entries(p.specs ?? {});
   const media = PRODUCT_MEDIA[p.sku];
+  const others = (await q.listProducts({ category: p.category.slug, sort: "popular" })).filter((o) => o.id !== p.id).slice(0, 4);
   return (
     <div className="bg-white">
       <div className="mx-auto max-w-7xl px-4 pb-20 pt-6 md:px-6">
@@ -61,6 +63,7 @@ export default async function ProductPage({ params }: { params: P }) {
                 <span className="text-sm text-gray-500">cash price, sales tax included</span>
               </div>
               {p.installmentEligible && <p className="mt-1 text-sm text-gray-600">or from <b className="text-orange-600">{rs(fromPerMonth(p.salePrice))}/month</b> with 30% down</p>}
+              <div className="mt-3"><CompareToggle item={{ id: p.id, slug: p.slug, sku: p.sku, name: p.name, image: p.image, price: p.salePrice, category: p.category.slug, categoryName: p.category.name }} /></div>
             </div>
 
             <div className="flex flex-col gap-3 sm:flex-row">
@@ -88,6 +91,29 @@ export default async function ProductPage({ params }: { params: P }) {
                 <span className="inline-flex items-center gap-1.5"><CalendarClock className="size-3.5" />Same-day pickup</span>
               </div>
             </div>
+
+            {others.length > 0 && (
+              <div className="card overflow-hidden">
+                <div className="flex items-center justify-between border-b bg-yellow-50 p-4">
+                  <div className="flex items-center gap-2"><ArrowLeftRight className="size-5 text-yellow-600" /><h2 className="text-lg font-semibold">Compare with other {p.category.name.toLowerCase()}</h2></div>
+                </div>
+                <ul className="divide-y divide-gray-100">
+                  {others.map((o) => {
+                    const d = o.salePrice - p.salePrice;
+                    return (
+                      <li key={o.id} className="flex items-center gap-3 px-4 py-3">
+                        <ProductImage sku={o.sku} image={o.image} name={o.name} className="size-12 shrink-0" imgClassName="p-1" fallbackSize="text-2xl" />
+                        <div className="min-w-0 flex-1">
+                          <Link href={`/p/${o.slug}`} className="line-clamp-1 text-sm font-semibold text-gray-900 hover:text-yellow-700">{o.name}</Link>
+                          <div className="text-xs text-gray-500"><b className="text-gray-900 num">{rs(o.salePrice)}</b>{d !== 0 && <span className={d < 0 ? "ml-1.5 font-semibold text-green-700" : "ml-1.5 text-gray-500"}>{d < 0 ? `${rs(-d)} cheaper` : `${rs(d)} more`}</span>}</div>
+                        </div>
+                        <Link href={`/compare?a=${p.slug}&b=${o.slug}`} className="btn-ghost shrink-0 px-3 py-1.5 text-xs"><ArrowLeftRight className="size-3.5" />Compare</Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
 
             <div className="card p-5 text-sm">
               <div className="flex items-start gap-3">

@@ -8,7 +8,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
         <ShoppingBag className="size-5" strokeWidth={2.4} />
       </span>
       {!compact && (
-        <span className="hidden leading-none sm:block">
+        <span className="hidden whitespace-nowrap leading-none sm:block">
           <b className="block text-xl font-extrabold tracking-tighter text-gradient">YourStore</b>
           <span className="text-[10.5px] font-medium text-gray-500">Electronics · easy installments</span>
         </span>

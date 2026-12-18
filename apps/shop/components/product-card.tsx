@@ -2,8 +2,9 @@ import Link from "next/link";
 import { ProductImage } from "@store/ui";
 import { rs, fromPerMonth } from "@store/core";
 import { AddToCart } from "./add-to-cart";
+import { CompareToggle } from "./compare-toggle";
 
-export interface CardProduct { id: number; sku?: string; slug: string; name: string; brand?: string; salePrice: number; image: string; stock: number; installmentEligible: boolean; warrantyMonths?: number }
+export interface CardProduct { id: number; sku?: string; slug: string; name: string; brand?: string; salePrice: number; image: string; stock: number; installmentEligible: boolean; warrantyMonths?: number; category?: string; categorySlug?: string }
 
 export function ProductCard({ p, rank }: { p: CardProduct; i?: number; rank?: number }) {
   const low = p.stock > 0 && p.stock <= 3;
@@ -29,6 +30,11 @@ export function ProductCard({ p, rank }: { p: CardProduct; i?: number; rank?: nu
           <span className={p.stock <= 0 ? "text-red-700" : low ? "text-amber-700" : "text-green-700"}>{p.stock <= 0 ? "Out of stock" : low ? `Only ${p.stock} left` : "In stock · pick up today"}</span>
         </div>
         <div className="mt-auto pt-4"><AddToCart productId={p.id} disabled={p.stock <= 0} className="btn-primary w-full py-2" /></div>
+        {p.categorySlug && (
+          <div className="mt-2 flex justify-center">
+            <CompareToggle item={{ id: p.id, slug: p.slug, sku: p.sku, name: p.name, image: p.image, price: p.salePrice, category: p.categorySlug, categoryName: p.category ?? "" }} />
+          </div>
+        )}
       </div>
     </div>
   );

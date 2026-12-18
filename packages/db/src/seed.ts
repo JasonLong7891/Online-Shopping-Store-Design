@@ -1,5 +1,5 @@
 /**
- * Fills the database with realistic sample data: 3 Lahore stores, 16 products, 8 vendors,
+ * Fills the database with realistic sample data: 3 Lahore stores, the catalogue in catalog.ts, 8 vendors,
  * 40 customers, ~4 months of sales (cash and installments), expenses, monthly dues and cameras.
  * Run: pnpm db:seed   (it wipes existing data first)
  */
@@ -7,6 +7,7 @@ import { sql, eq, and } from "drizzle-orm";
 import { db } from "./client";
 import * as t from "./schema";
 import { createSale, recordInstallmentPayment, SaleError } from "./queries";
+import { CATEGORIES, PRODUCTS, productRow } from "./catalog";
 import { hashPassword } from "@store/core/server";
 import { toISO, addDays, addMonths, minDownPayment, PLAN_MONTHS } from "@store/core";
 
@@ -54,40 +55,11 @@ async function main() {
   ]);
   const cashierFor = [users[3].id, users[4].id, users[5].id];
 
-  const cats = await db.insert(t.categories).values([
-    { name: "Televisions", slug: "televisions", icon: "📺", sort: 1 }, { name: "Mobile phones", slug: "mobile-phones", icon: "📱", sort: 2 },
-    { name: "Air conditioners", slug: "air-conditioners", icon: "🌀", sort: 3 }, { name: "Refrigerators", slug: "refrigerators", icon: "❄️", sort: 4 },
-    { name: "Washing machines", slug: "washing-machines", icon: "🧺", sort: 5 }, { name: "Laptops", slug: "laptops", icon: "💻", sort: 6 },
-    { name: "Kitchen", slug: "kitchen", icon: "🍳", sort: 7 }, { name: "Small appliances", slug: "small-appliances", icon: "🔌", sort: 8 },
-    { name: "Audio", slug: "audio", icon: "🔊", sort: 9 },
-  ]).returning();
+  const cats = await db.insert(t.categories).values(CATEGORIES.map((c) => ({ ...c }))).returning();
   const cat = (slug: string) => cats.find((c) => c.slug === slug)!.id;
 
-  type P = [sku: string, name: string, brand: string, cat: string, cost: number, price: number, reorder: number, rqty: number, wm: number, wd: string, img: string, inst: boolean, pop: number, specs: Record<string, string>];
-  const P: P[] = [
-    ["P001", "Samsung 43\" Crystal UHD 4K Smart LED TV", "Samsung", "televisions", 42000, 54900, 4, 10, 24, "Panel 2 years, parts and labour 1 year", "📺", true, 1.6, { Screen: "43 inch, 4K UHD, HDR10+", "Smart TV": "Tizen, YouTube, Netflix", Ports: "3 HDMI, 2 USB" }],
-    ["P002", "LG 55\" 4K UHD Smart TV", "LG", "televisions", 78000, 99500, 3, 6, 24, "Panel 2 years, parts 1 year", "📺", true, 0.8, { Screen: "55 inch, 4K UHD", "Smart TV": "webOS", Sound: "20W" }],
-    ["P003", "Haier 14 cu ft Inverter Refrigerator", "Haier", "refrigerators", 61000, 77900, 3, 6, 120, "Compressor 10 years, parts 1 year", "❄️", true, 1.0, { Capacity: "14 cu ft", Type: "Inverter, frost free", Energy: "A+" }],
-    ["P004", "Gree 1.5 Ton Inverter AC", "Gree", "air-conditioners", 88000, 112000, 3, 6, 120, "Compressor 10 years, PCB 3 years", "🌀", true, 0.9, { Capacity: "1.5 ton", Type: "DC inverter, heat and cool", Saving: "Up to 60%" }],
-    ["P005", "Haier Automatic Washing Machine 8kg", "Haier", "washing-machines", 55000, 69900, 3, 5, 60, "Motor 5 years, parts 1 year", "🧺", true, 0.7, { Capacity: "8 kg", Type: "Fully automatic, top load" }],
-    ["P006", "Panasonic Microwave Oven 25L", "Panasonic", "kitchen", 17500, 23900, 5, 10, 12, "Brand service centre, 1 year parts", "🔥", false, 0.9, { Capacity: "25 litres", Power: "900W" }],
-    ["P007", "Samsung Galaxy A-Series (8/256GB)", "Samsung", "mobile-phones", 48000, 57900, 6, 15, 12, "Official brand warranty, 1 year", "📱", true, 2.4, { Memory: "8GB RAM, 256GB", Camera: "50MP", Battery: "5000 mAh" }],
-    ["P008", "Redmi Note 14 (8/256GB)", "Xiaomi", "mobile-phones", 31000, 38500, 8, 20, 12, "Official brand warranty, 1 year", "📱", true, 2.8, { Memory: "8GB RAM, 256GB", Camera: "108MP", Battery: "5500 mAh" }],
-    ["P009", "Dell Inspiron 15 Core i5 Laptop", "Dell", "laptops", 118000, 142000, 2, 4, 12, "On-site 1 year, battery 6 months", "💻", true, 0.5, { CPU: "Intel Core i5, 13th gen", RAM: "16GB", Storage: "512GB SSD" }],
-    ["P010", "Philips Air Fryer 5L", "Philips", "kitchen", 14500, 19900, 5, 12, 24, "Replacement within 2 years", "🍟", false, 1.5, { Capacity: "5 litres", Power: "1700W" }],
-    ["P011", "Pak Fan Ceiling Fan 56\"", "Pak Fan", "small-appliances", 7200, 9800, 10, 30, 24, "Motor 2 years", "💨", false, 2.2, { Size: "56 inch", Motor: "Copper winding" }],
-    ["P012", "Midea Water Dispenser", "Midea", "kitchen", 21000, 27500, 3, 6, 12, "Compressor 1 year", "🚰", false, 0.4, { Type: "Hot and cold, 3 taps" }],
-    ["P013", "Philips Steam Iron", "Philips", "small-appliances", 4200, 5900, 8, 20, 24, "Replacement within 2 years", "👕", false, 1.1, { Power: "2200W" }],
-    ["P014", "Panasonic Blender 1.5L", "Panasonic", "small-appliances", 6800, 8900, 6, 12, 24, "Motor 2 years", "🥤", false, 0.6, { Capacity: "1.5 litres" }],
-    ["P015", "LG Vacuum Cleaner", "LG", "small-appliances", 16500, 21900, 3, 5, 24, "Motor 2 years", "🧹", false, 0.25, { Power: "2000W", Type: "Bagless" }],
-    ["P016", "Sony Soundbar 2.1", "Sony", "audio", 26000, 33900, 3, 5, 12, "Brand warranty, 1 year", "🔊", false, 0.15, { Output: "320W", Connectivity: "Bluetooth, HDMI ARC" }],
-  ];
-  const slug = (s: string) => s.toLowerCase().replace(/["'.]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  const products = await db.insert(t.products).values(P.map((p) => ({
-    sku: p[0], name: p[1], slug: slug(p[1]), brand: p[2], categoryId: cat(p[3]), costPrice: p[4], salePrice: p[5], reorderLevel: p[6], reorderQty: p[7],
-    warrantyMonths: p[8], warrantyDetails: p[9], image: p[10], installmentEligible: p[11], specs: p[13],
-    description: `${p[1]} with official ${p[2]} warranty. ${p[9]}. Free delivery and installation in Lahore.`,
-  }))).returning();
+  const P = PRODUCTS;
+  const products = await db.insert(t.products).values(P.map((p) => productRow(p, cat(p[3])))).returning();
   const pop = new Map(products.map((p, i) => [p.id, P[i][12]]));
 
   const vendors = await db.insert(t.vendors).values([
@@ -100,7 +72,7 @@ async function main() {
     { name: "Vision Plus Electronics", city: "Karachi", mainCompany: "LG", contactPerson: "Hamza Ali", phone: "0301-5556677", defaultTerms: "credit", creditDays: 30 },
     { name: "Sound & Kitchen Hub", city: "Faisalabad", mainCompany: "Panasonic", contactPerson: "Nadia Riaz", phone: "0312-8889900", defaultTerms: "cash", creditDays: 0 },
   ]).returning();
-  const brandVendor: Record<string, number> = { Samsung: 0, Haier: 1, Midea: 1, Gree: 2, Xiaomi: 3, Philips: 4, "Pak Fan": 4, Dell: 5, LG: 6, Panasonic: 7, Sony: 7 };
+  const brandVendor: Record<string, number> = { Samsung: 0, Haier: 1, Midea: 1, Dawlance: 1, Orient: 1, Gree: 2, Xiaomi: 3, Infinix: 3, Tecno: 3, Vivo: 3, Philips: 4, "Pak Fan": 4, GFC: 4, Dell: 5, HP: 5, Lenovo: 5, LG: 6, Panasonic: 7, Sony: 7, Faster: 7 };
 
   // Opening stock
   const stock = new Map<string, number>();
@@ -137,7 +109,7 @@ async function main() {
       for (const p of products) {
         const k = key(store.id, p.id);
         if ((stock.get(k) ?? 0) <= p.reorderLevel && !(p.sku === "P007" && si === 0 && d > DAYS - 20) && !(p.sku === "P002" && d > DAYS - 25)) {
-          const vi = brandVendor[p.brand]; const v = vendors[vi];
+          const vi = brandVendor[p.brand] ?? 0; const v = vendors[vi];
           const qty = Math.max(2, Math.round(p.reorderQty * weight[si]));
           const unitCost = Math.round(p.costPrice * (0.97 + rnd() * 0.05) / 10) * 10;
           const total = qty * unitCost;

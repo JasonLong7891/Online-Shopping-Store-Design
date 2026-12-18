@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BadgeCheck, CalendarCheck, LayoutGrid, MapPin, Phone, Search, ShoppingCart, Store, User } from "lucide-react";
+import { ArrowLeftRight, BadgeCheck, CalendarCheck, LayoutGrid, MapPin, Phone, Search, ShoppingCart, Store, User } from "lucide-react";
 import { q } from "@store/db";
 import { readCart } from "@/lib/cart";
 import { currentCustomer } from "@/lib/session";
@@ -35,14 +35,17 @@ export async function Header() {
           <Logo />
           <SearchForm className="hidden max-w-xl sm:block" />
           <nav className="ml-auto flex items-center gap-1 text-sm font-medium md:gap-2">
-            <Link href="/account" className="hidden items-center gap-1.5 rounded-lg px-3 py-2 text-gray-700 transition-colors hover:text-yellow-600 lg:inline-flex">
+            <Link href="/compare" className="hidden items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-gray-700 transition-colors hover:text-yellow-600 md:inline-flex">
+              <ArrowLeftRight className="size-4" />Compare
+            </Link>
+            <Link href="/account" className="hidden items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-gray-700 transition-colors hover:text-yellow-600 xl:inline-flex">
               <CalendarCheck className="size-4" />My installments
             </Link>
-            <Link href={me ? "/account" : "/account/login"} className="hidden items-center gap-1.5 rounded-xl border border-yellow-600 px-3 py-2 text-yellow-700 transition-all hover:bg-yellow-50 md:inline-flex">
+            <Link href={me ? "/account" : "/account/login"} className="hidden items-center gap-1.5 whitespace-nowrap rounded-xl border border-yellow-600 px-3 py-2 text-yellow-700 transition-all hover:bg-yellow-50 md:inline-flex">
               <User className="size-4" />{me ? me.name.split(" ")[0] : "Sign in"}
             </Link>
             <Link href={me ? "/account" : "/account/login"} className="grid size-9 place-items-center rounded-xl border border-yellow-600 text-yellow-700 md:hidden" aria-label={me ? "My account" : "Sign in"}><User className="size-4" /></Link>
-            <Link href="/cart" className="relative inline-flex items-center gap-1.5 rounded-xl bg-yellow-50 px-3 py-2 text-yellow-700 transition-colors hover:bg-yellow-100" aria-label={`Cart, ${count} items`}>
+            <Link href="/cart" className="relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-yellow-50 px-3 py-2 text-yellow-700 transition-colors hover:bg-yellow-100" aria-label={`Cart, ${count} items`}>
               <ShoppingCart className="size-4" /><span className="hidden sm:inline">Cart</span>
               {count > 0 && <span className="absolute -right-1.5 -top-1.5 grid min-w-5 place-items-center rounded-full bg-gradient-to-r from-yellow-500 to-yellow-600 px-1 text-[10px] font-bold leading-5 text-white shadow">{count}</span>}
             </Link>
@@ -54,6 +57,7 @@ export async function Header() {
         <div className="mx-auto flex max-w-7xl items-center gap-1 overflow-x-auto px-4 py-2 text-sm font-medium text-gray-700 md:px-6 [scrollbar-width:none]">
           <Link href="/shop" className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-yellow-50 px-3 py-1.5 text-yellow-700 transition-colors hover:bg-yellow-100"><LayoutGrid className="size-4" />All products</Link>
           {cats.map((c) => <Link key={c.id} href={`/shop?category=${c.slug}`} className="shrink-0 whitespace-nowrap rounded-md px-3 py-1.5 transition-colors hover:text-yellow-600">{c.name}</Link>)}
+          <Link href="/compare" className="shrink-0 whitespace-nowrap rounded-md px-3 py-1.5 font-semibold text-yellow-700 transition-colors hover:text-yellow-800 md:hidden">Compare</Link>
           <Link href="/shop?installments=1" className="ml-auto shrink-0 whitespace-nowrap rounded-md px-3 py-1.5 font-semibold text-orange-600 transition-colors hover:text-orange-700">Easy installments →</Link>
         </div>
       </div>

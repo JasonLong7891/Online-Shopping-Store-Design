@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, CalendarCheck, Calculator, CreditCard, IdCard, PackageCheck, Search, ShieldCheck, Sparkles, Store, Truck } from "lucide-react";
+import { ArrowLeftRight, ArrowRight, BadgeCheck, CalendarCheck, Calculator, CreditCard, IdCard, PackageCheck, Search, ShieldCheck, Sparkles, Store, Truck } from "lucide-react";
 import { q } from "@store/db";
 import { rs, fromPerMonth } from "@store/core";
 import { CATEGORY_MEDIA, LIFESTYLE, Photo, ProductImage } from "@store/ui";
@@ -97,6 +97,24 @@ export default async function Home() {
                   <h3 className="text-sm font-semibold text-gray-900">{c.name}</h3>
                 </Link>
               </Reveal>
+            ))}
+          </div>
+        </section>
+
+        {/* Compare prices */}
+        <section className="mb-16 grid items-center gap-6 rounded-2xl border border-yellow-100 bg-gradient-to-br from-yellow-50 via-white to-amber-50 p-6 shadow-sm md:grid-cols-[1fr_1.2fr] md:p-10">
+          <div>
+            <span className="icon-chip size-12"><ArrowLeftRight className="size-6" /></span>
+            <h2 className="mt-4 text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">Not sure which one? <span className="text-gradient">Compare prices.</span></h2>
+            <p className="mt-2 text-gray-600">Put two fans, two washing machines or two phones side by side: cash price, monthly installment, warranty, stock and specs.</p>
+            <Link href="/compare" className="btn-primary mt-5 px-6 py-3">Start comparing<ArrowRight className="size-4" /></Link>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {cats.filter((c) => all.filter((p) => p.categorySlug === c.slug).length >= 2).map((c) => (
+              <Link key={c.id} href={`/compare?category=${c.slug}`} className="inline-flex items-center gap-2 rounded-full border border-gray-100 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm transition hover:border-yellow-300 hover:text-yellow-700">
+                <span className="grid size-7 place-items-center overflow-hidden rounded-full bg-yellow-50"><Photo src={CATEGORY_MEDIA[c.slug]} alt="" fallback={c.icon} className="size-6 object-contain mix-blend-multiply" /></span>
+                {c.name}
+              </Link>
             ))}
           </div>
         </section>

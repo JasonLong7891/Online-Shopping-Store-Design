@@ -5,6 +5,7 @@
  * model, served straight from the source CDN:
  *   images.priceoye.pk (PriceOye), www.lg.com, panasonic.com / panasonic.scene7.com, image.haier.com,
  *   www.sony-asia.com, powerhouseexpress.com.pk (Shopify CDN).
+ * P017 and P018 are bigger/smaller sizes of P001 and P002 (same series and design), so they share those photos.
  *
  * Swap any entry for your own photos at any time: put files in apps/shop/public/products/ and use
  * "/products/<file>.jpg", or store a full image URL in the product's `image` column, which always wins.
@@ -27,6 +28,7 @@ const LG_TV = "https://www.lg.com/content/dam/channel/wcms/sg/products/tvs/4k-uh
 const LG_VC = "https://www.lg.com/content/dam/channel/wcms/eg_en/images/vacuum-cleaners/vc5320nntr_aprqeec_efeg_eg_en_c/";
 const SONY = "https://www.sony-asia.com/image/";
 const S7 = "https://panasonic.scene7.com/is/image/Panasonic/";
+const LG_SB = "https://www.lg.com/content/dam/channel/wcms/au/images/sound-bars/s40t_dausllk_ehap_au_c/gallery/";
 
 export const PRODUCT_MEDIA: Record<string, ProductMedia> = {
   // Samsung 43" Crystal UHD 4K Smart LED TV
@@ -177,7 +179,151 @@ export const PRODUCT_MEDIA: Record<string, ProductMedia> = {
       `${SONY}0f40133c27ddc3c551f536e91d5e82b4?fmt=png-alpha&wid=720`,
     ],
   },
+
+  // ---- Added products
+  // Samsung 55" DU7000: same series and design as P001
+  P017: {
+    model: "Samsung Crystal UHD DU7000 series",
+    source: "https://priceoye.pk/led-tv/samsung/samsung-43-inch-4k-uhd-smart-crystal-uhd-tv-du7000",
+    images: [] as string[],
+  },
+  // LG 43" UT80: same series and design as P002
+  P018: {
+    model: "LG UHD UT80 series",
+    source: "https://www.lg.com/sg/tvs-soundbars/4k-uhd-tvs/55ut8050psb/",
+    images: [] as string[],
+  },
+  P019: {
+    model: "Infinix Hot 50",
+    source: "https://priceoye.pk/mobiles/infinix/infinix-hot-50",
+    images: [
+      `${PO}infinix-hot-50-pakistan-priceoye-rfh2y-500x500.webp`,
+      `${PO}infinix-hot-50-pakistan-priceoye-tovrs-500x500.webp`,
+      `${PO}infinix-hot-50-pakistan-priceoye-s152u-500x500.webp`,
+    ],
+  },
+  P020: {
+    model: "Tecno Spark 30 Pro",
+    source: "https://priceoye.pk/mobiles/tecno/tecno-spark-30-pro",
+    images: [
+      `${PO}tecno-spark-30-pro-pakistan-priceoye-ulqot-500x500.webp`,
+      `${PO}tecno-spark-30-pro-pakistan-priceoye-pm7ty-500x500.webp`,
+      `${PO}tecno-spark-30-pro-pakistan-priceoye-mkh87-500x500.webp`,
+    ],
+  },
+  P021: {
+    model: "Vivo Y29",
+    source: "https://priceoye.pk/mobiles/vivo/vivo-y29",
+    images: [
+      `${PO}vivo-y29-pakistan-priceoye-2233y-500x500.webp`,
+      `${PO}vivo-y29-pakistan-priceoye-atc7c-500x500.webp`,
+    ],
+  },
+  P022: {
+    model: "Haier 1.5 Ton Triple Inverter (HSU-18HFCF)",
+    source: "https://priceoye.pk/ac/haier/haier-1-5-ton-triple-inverter-series-ac-hsu-18hfcf-013usdc-w",
+    images: [
+      `${PO}haier-1-5-ton-triple-inverter-series-ac-hsu-18hfcf-013usdc-w-pakistan-priceoye-nfv5v-500x500.webp`,
+      `${PO}haier-1-5-ton-triple-inverter-series-ac-hsu-18hfcf-013usdc-w-pakistan-priceoye-8nnsa-500x500.webp`,
+    ],
+  },
+  P023: {
+    model: "Orient 1.5 Ton Supreme DC Inverter",
+    source: "https://priceoye.pk/ac/orient/orient-1-5-ton-supreme-series-dc-inverter",
+    images: [`${PO}orient-1-5-ton-supreme-series-dc-inverter-pakistan-priceoye-eoxdr-500x500.webp`],
+  },
+  P024: {
+    model: "Dawlance 14 cu ft (9188)",
+    source: "https://priceoye.pk/refrigerators/compare/dawlance-14-cu-ft-mds-9188-vs-haier-17-cu-ft-double-door-hrf618s",
+    images: [`${PO}dawlance-14-cu-ft-mds-9188-pakistan-priceoye-aedj8-500x500.webp`],
+  },
+  P025: {
+    model: "Orient 14 cu ft refrigerator",
+    source: "https://priceoye.pk/refrigerators/compare/haier-14-cu-ft-inverter-series-hrf438id-vs-orient-14-cu-ft",
+    images: [`${PO}orient-14-cu-ft-pakistan-priceoye-g0nxz-500x500.webp`],
+  },
+  P026: {
+    model: "Gree 14 cu ft (GR340VHCI)",
+    source: "https://priceoye.pk/refrigerators/compare/dawlance-12-cu-ft-lvs-plus-series-9175-vs-gree-14-cu-ft-gr340vhci",
+    images: [`${PO}gree-14-cu-ft-gr340v-hci-pakistan-priceoye-idfwo-500x500.webp`],
+  },
+  P027: {
+    model: "Haier HWM 120-826",
+    source: "https://www.haier.com/pk/washing-machines/hwm120-826.shtml",
+    images: ["https://image.haier.com/pk/washing-machines/W020190929395161692113_480.png"],
+  },
+  P028: {
+    model: "Haier HWM120-35FF",
+    source: "https://www.haier.com/pk/washing-machines/hwm120-35ff.shtml",
+    images: ["https://image.haier.com/pk/washing-machines/W020190903605572250787_1200.png"],
+  },
+  P029: {
+    model: "HP 250 G10 (Core i5-1334U)",
+    source: "https://priceoye.pk/laptops/hp/hp-250-g10-raptor-lake-13th-gen-core-i5-8gb-512gb-ssd",
+    images: [
+      `${PO}hp-250-g10-raptor-lake-13th-gen-core-i5-8gb-512gb-ssd-pakistan-priceoye-5nymh-500x500.webp`,
+      `${PO}hp-250-g10-raptor-lake-13th-gen-core-i5-8gb-512gb-ssd-pakistan-priceoye-ix3pa-500x500.webp`,
+      `${PO}hp-250-g10-raptor-lake-13th-gen-core-i5-8gb-512gb-ssd-pakistan-priceoye-9t0wq-500x500.webp`,
+      `${PO}hp-250-g10-raptor-lake-13th-gen-core-i5-8gb-512gb-ssd-pakistan-priceoye-qvo93-500x500.webp`,
+    ],
+  },
+  P030: {
+    model: "Lenovo IdeaPad Slim 3 (Core i5 13th gen)",
+    source: "https://priceoye.pk/laptops/lenovo/lenovo-ideapad-slim-3-core-i5-13th-gen-8gb-512gb",
+    images: [
+      `${PO}lenovo-ideapad-slim-3-core-i5-13th-gen-8gb-512gb-pakistan-priceoye-3c3vy-500x500.webp`,
+      `${PO}lenovo-ideapad-slim-3-core-i5-13th-gen-8gb-512gb-pakistan-priceoye-2rb34-500x500.webp`,
+      `${PO}lenovo-ideapad-slim-3-core-i5-13th-gen-8gb-512gb-pakistan-priceoye-n9vzu-500x500.webp`,
+      `${PO}lenovo-ideapad-slim-3-core-i5-13th-gen-8gb-512gb-pakistan-priceoye-i0erf-500x500.webp`,
+    ],
+  },
+  P031: {
+    model: "Pak Fan 56\" Crystal Eco Max",
+    source: "https://powerhouseexpress.com.pk/products/pak-fan-56-inch-crystal-eco-max",
+    images: [
+      `${PH}pak-fan-56-inch-crystal-eco-max.webp?v=1772639799&width=1000`,
+      `${PH}pak-fan-56-inch-crystal-eco-max_945bc41a-778d-4e29-9692-794d3d9e8e7f.webp?v=1772639799&width=1000`,
+      `${PH}pak-fan-56-inch-crystal-eco-max_2d8b1717-37a8-425a-93a0-88a2f3fa0940.webp?v=1772639799&width=1000`,
+    ],
+  },
+  P032: {
+    model: "GFC Fanoos 56\" inverter",
+    source: "https://powerhouseexpress.com.pk/products/gfc-fanoos-ceiling-inverter-fan",
+    images: [`${PH}gfc-56-inch-fanoos-ceiling-inverter-fan_87573076-4ec0-41ac-91dc-54f97e8aa32f.webp?v=1746231516&width=1000`],
+  },
+  P033: {
+    model: "GFC Proud AC-DC 56\"",
+    source: "https://powerhouseexpress.com.pk/products/gfc-proud-ac-dc-ceiling-fan",
+    images: [
+      `${PH}gfc-proud-ac-dc-ceiling-fan_9ead7791-7a36-4761-bb97-cabd481f6086.webp?v=1772612887&width=1000`,
+      `${PH}gfc-proud-ac-dc-ceiling-fan-golden_13471493-4ec4-4a07-9385-55b8e408cd1c.webp?v=1772612887&width=1000`,
+      `${PH}gfc-proud-ac-dc-ceiling-fan-lw_1325d00a-7d9f-460c-8f1e-eb840bd4bfee.webp?v=1772612887&width=1000`,
+      `${PH}gfc-proud-ac-dc-ceiling-fan-dw_79819e71-8ad0-4aaa-9f6c-e24a6f1052a3.webp?v=1772612887&width=1000`,
+    ],
+  },
+  P034: {
+    model: "LG S40T soundbar",
+    source: "https://www.lg.com/au/speakers/soundbars/s40t/",
+    images: [
+      `${LG_SB}DZ-01.jpg?w=800`,
+      `${LG_SB}DZ-02.jpg?w=800`,
+      `${LG_SB}DZ-03.jpg?w=800`,
+      `${LG_SB}DZ-04.jpg?w=800`,
+    ],
+  },
+  P035: {
+    model: "Faster XB6000 soundbar",
+    source: "https://powerhouseexpress.com.pk/products/faster-xb6000-sound-bar",
+    images: [
+      `${PH}faster-xb6000-sound-bar_2.webp?v=1744589471&width=1000`,
+      `${PH}faster-xb6000-sound-bar_3.webp?v=1744589477&width=1000`,
+      `${PH}faster-xb6000-sound-bar_4.webp?v=1744589484&width=1000`,
+    ],
+  },
 };
+// Same series, same design: reuse the sister model's photos
+PRODUCT_MEDIA.P017.images = PRODUCT_MEDIA.P001.images;
+PRODUCT_MEDIA.P018.images = PRODUCT_MEDIA.P002.images;
 
 /** Category tiles: a representative product photo per category slug. */
 export const CATEGORY_MEDIA: Record<string, string> = {
@@ -189,6 +335,7 @@ export const CATEGORY_MEDIA: Record<string, string> = {
   laptops: PRODUCT_MEDIA.P009.images[0],
   kitchen: PRODUCT_MEDIA.P010.images[0],
   "small-appliances": PRODUCT_MEDIA.P013.images[0],
+  fans: PRODUCT_MEDIA.P031.images[0],
   audio: PRODUCT_MEDIA.P016.images[0],
 };
 

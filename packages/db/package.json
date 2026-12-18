@@ -13,7 +13,8 @@
     "push": "drizzle-kit push --force",
     "generate": "drizzle-kit generate",
     "seed": "tsx src/seed.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "products": "tsx src/add-products.ts"
   },
   "dependencies": {
     "@store/core": "workspace:*",

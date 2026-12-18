@@ -153,6 +153,11 @@ This creates 3 sample stores, 4 months of history and the test logins. It **wipe
 
 Type `YES` when asked.
 
+### Add new catalogue products to an existing database
+When a new version adds products (for example the extra TVs, phones, fridges and the Fans category), run this after `docker compose up -d --build`. It only **adds** what is missing, with opening stock in every store, and never deletes sales, customers or installments. Running it twice is safe.
+- Linux: `./add-new-products.sh`
+- Windows: `.\add-new-products.ps1`
+
 ## 6. Put it online
 ### Option A: quick test links (no account, 2 minutes)
 ```bash

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowUpDown, Check, LayoutGrid, SlidersHorizontal, Store, X } from "lucide-react";
+import { ArrowLeftRight, ArrowUpDown, Check, LayoutGrid, SlidersHorizontal, Store, X } from "lucide-react";
 import { q } from "@store/db";
 import { CATEGORY_MEDIA, Empty, Photo, cx } from "@store/ui";
 import { ProductCard } from "@/components/product-card";
@@ -40,6 +40,9 @@ export default async function ShopPage({ searchParams }: { searchParams: SP }) {
           <nav className="text-xs text-gray-500"><Link href="/" className="hover:text-yellow-600">Home</Link> <span className="mx-1">/</span> <span className="text-gray-900">{cat?.name ?? "All products"}</span></nav>
           <h1 className="mt-2 text-3xl font-bold tracking-tight text-gray-900">{sp.q ? <>Results for <span className="text-gradient">“{sp.q}”</span></> : cat?.name ?? "All products"}</h1>
           <p className="mt-1 text-gray-600">{products.length} products{sp.installments ? " available on installments" : ""} · official warranty · pick up today in Lahore</p>
+          {cat && products.length >= 2 && (
+            <Link href={`/compare?category=${cat.slug}`} className="btn-outline mt-4 px-4 py-2"><ArrowLeftRight className="size-4" />Compare {cat.name.toLowerCase()} prices</Link>
+          )}
         </div>
       </div>
 
