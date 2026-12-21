@@ -164,13 +164,14 @@ Product photos come from the shops the products were collected from. Your store 
 - It ends with a list of any website whose photos couldn't be downloaded. Those products show their category icon. Run it again later with `--retry`.
 
 ### Pull every product from other shops (web importer)
-This reads the public product feeds of 10 shops: TechMatched, RB Tech N Games and BuyersPK for computer parts; Surmawala, Al-Fatah Electronics, Friends Home and Powerhouse Express for TVs, phones and appliances; and the E-Lite, GFC Fans and Royal Fans brand stores. Together they list thousands of products, from graphics cards and SSDs to LED TVs, phones, fridges, washing machines, ACs, air fryers, irons and fans. It adds the new products to your store with their photo, price and opening stock. It skips used, refurbished and open-box items, bundles and prebuilt PCs, out-of-stock items, and anything that isn't one of your categories.
+This reads the public product feeds of 13 shops: TechMatched, RB Tech N Games and BuyersPK for computer parts; M Abdullah Electronics, Surmawala, Al-Fatah Electronics, Friends Home and Powerhouse Express for phones, TVs and appliances; the Audionic and Zero Lifestyle audio stores; and the E-Lite, GFC Fans and Royal Fans brand stores. Together they list thousands of products, from graphics cards and SSDs to phones, LED TVs, earbuds, speakers, fridges, washing machines, ACs, air fryers, irons and fans. It adds the new products to your store with their photo, price and opening stock. It skips used, refurbished and open-box items, bundles and prebuilt PCs, out-of-stock items, and anything that isn't one of your categories.
 - First see what it would add: `./import-web-products.sh --dry-run` (Windows: `.\import-web-products.ps1 --dry-run`)
-- Then import: `./import-web-products.sh` (Windows: `.\import-web-products.ps1`). It takes a few minutes because it waits between requests.
+- Then import: `./import-web-products.sh` (Windows: `.\import-web-products.ps1`). It takes a few minutes because it waits between requests. When it finishes it prints how many products each category has.
+- Check the numbers any time: `./count-products.sh` (Windows: `.\count-products.ps1`). It lists every category with its product count and says which are still below the target (25 per category, 50 phones). The total also shows at the top of http://localhost:3000/shop.
 - Optional: `--per-category 40` caps how many new products each category gets, `--source techmatched` reads one shop, and `--update-prices` refreshes prices of products added by earlier imports.
 
 Good to know:
-- It reads each shop's robots.txt first and skips a shop that doesn't allow it. Several shops couldn't be included: Daraz and Umar Electronics (their robots.txt rules forbid it), AYS Online, PEL and M&S Electronics (they block automated requests), Japan Electronics and Bismillah Electronics (their logo is on every photo), and PriceOye, Shophive, Telemart, Naheed and others (no open product feed). The full list with reasons is at the top of `packages/db/src/web-sources.ts`.
+- It reads each shop's robots.txt first and skips a shop that doesn't allow it. Several shops couldn't be included: Daraz and Umar Electronics (their robots.txt rules forbid it, and Umar now shows a bot check), AYS Online, PEL and M&S Electronics (they block automated requests), Japan Electronics and Bismillah Electronics (their logo is on every photo), and PriceOye, Shophive, Telemart, Naheed and others (no open product feed). The full list with reasons is at the top of `packages/db/src/web-sources.ts`.
 - Prices are those shops' prices on the day you import. Set your own in the admin: open **Stock**, type the new price in the Price column and press Save. The "price source" link under each imported product opens the shop it came from.
 - Photos load from those shops' websites. Before going live, use your own photos or check you're allowed to use theirs.
 - To add another shop, edit `packages/db/src/web-sources.ts`. Any WooCommerce or Shopify shop works.
@@ -266,6 +267,9 @@ Run these in the `deploy/laptop` folder.
 | Stop everything | `docker compose --profile quick --profile tunnel down` (your data is kept) |
 | Install a new version | Replace the folder with the new zip, but **keep `deploy/laptop/.env`**. Then run `docker compose up -d --build`. |
 | Free disk space | `docker system prune -f` |
+| Count products per category | `./count-products.sh` (Windows: `.\count-products.ps1`) |
+| Add products from other shops | `./import-web-products.sh` (Windows: `.\import-web-products.ps1`) |
+| Save every product photo | `./download-images.sh` (Windows: `.\download-images.ps1`) |
 
 ## 11. Troubleshooting
 - **The site doesn't open on localhost:** run `docker compose ps`. If `migrate` shows "exited (1)", read `docker compose logs migrate`.

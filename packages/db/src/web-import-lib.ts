@@ -126,7 +126,7 @@ export function parseShopify(json: unknown, source: WebSource): ParsedFeed {
     return {
       // product_type is the shop's own category. Tags are noisy, so they only count where the shop files
       // products by tag (useTags); they always flag used stock.
-      name: p.title ?? "", vendor: source.brandFromName ? null : p.vendor,
+      name: p.title ?? "", vendor: source.brand ?? (source.brandFromName ? null : p.vendor),
       productType: p.product_type && p.product_type !== "-" ? p.product_type : null,
       shopCategories: source.useTags ? tags.filter((t) => !/^(sale|new|offer|popular|high|online|non-sda|\d+% ?sale|new-sale|brand_.*|erp_.*)$/i.test(t)) : [], tags,
       price: prices.length ? Math.min(...prices) : 0, inStock: available.length > 0,

@@ -72,7 +72,7 @@ const BRANDS = [
   "Corsair", "XPG", "ADATA", "Lexar", "Kingston", "HyperX", "Samsung", "Western Digital", "WD", "Seagate", "Crucial", "Hiksemi", "Apacer", "TeamGroup", "T-Force", "G.Skill", "Patriot",
   "Thermalright", "ID-Cooling", "DeepCool", "Cooler Master", "Lian Li", "NZXT", "Arctic", "Noctua", "be quiet!", "Super Flower", "Seasonic", "Thermaltake", "Antec", "FSP", "Gamdias", "Montech",
   "Thunder", "Boost", "Ease", "Sonic", "AMS", "Darkflash", "KTC", "Dell", "HP", "Lenovo", "Acer", "LG", "ViewSonic", "BenQ", "AOC", "Philips", "Xiaomi", "Huawei",
-  "Fantech", "Attack Shark", "Aula", "Logitech", "Razer", "Redragon", "SteelSeries", "Glorious", "Royal Kludge", "Bloody", "A4Tech", "Rapoo", "Ugreen", "Baseus", "Anker",
+  "Fantech", "Attack Shark", "Aula", "Logitech", "Razer", "Redragon", "SteelSeries", "Glorious", "Royal Kludge", "Bloody", "A4Tech", "Rapoo", "Ugreen", "Baseus", "Anker", "Audionic", "Zero", "Ronin", "Nokia",
   "Haier", "Gree", "Dawlance", "Orient", "PEL", "Kenwood", "Candy", "Homage", "Denx", "Sogo", "Itel", "Crown", "Sencor", "Braun", "Geepas", "Tamoor", "Khurshid", "Nasgas", "Forno", "BinBazz", "E-Lite", "Boss", "Haley", "Nobel", "Kenstar", "Inverex", "TCL", "Changhong Ruba", "EcoStar", "Panasonic", "Sony", "Midea", "Super Asia", "Anex", "Gaba National", "National", "Westpoint", "Black+Decker", "Pak Fan", "GFC", "Royal", "Younas", "Lahore Fan", "Infinix", "Tecno", "Vivo", "Oppo", "Realme", "Apple", "Nothing", "Honor", "Motorola",
 ];
 const BRAND_BY_KEY = new Map(BRANDS.map((b) => [b.toLowerCase().replace(/[^a-z0-9]/g, ""), b]));
@@ -112,7 +112,7 @@ export const CATEGORY_RULES: { slug: string; scope: "pc" | "home" | "any"; test:
   { slug: "pc-cases", scope: "pc", test: /\b(pc cases?|gaming cases?|casings?|chassis|mid[- ]tower|full[- ]tower|computer case)\b/i, not: /\b(fan|hub|strip|stand|bag)\b/i },
   { slug: "monitors", scope: "pc", test: /\b(monitors?|display)\b/i, not: /\b(arm|stand|mount|bracket|light ?bar|cable|cleaner|headphones?)\b/i },
   { slug: "keyboards-mice", scope: "pc", test: /\b(keyboards?|mouse|mice|keycaps?)\b/i, not: /\b(mouse ?pad|mousepad|desk ?mat|wrist|bungee|cable|stand)\b/i },
-  { slug: "audio", scope: "any", test: /\b(headphones?|headsets?|earbuds|earphones?|soundbars?|speakers?|home theat(er|re))\b/i, not: /\b(stand|hanger|holder|cable|adapter|cover|case)\b/i },
+  { slug: "audio", scope: "any", test: /\b(headphones?|headsets?|earbuds|earphones?|soundbars?|speakers?|home theat(er|re)|tws|true wireless|neckbands?|airbuds?|airdots|airpods|handsfree|bt headphones?)\b/i, not: /\b(stand|hanger|holder|cable|adapter|cover|case)\b/i },
   { slug: "televisions", scope: "home", test: /\b(led tvs?|smart tvs?|google tv|android tv|televisions?|qled|uhd tv|\d{2}["”″]? ?(inch(es)?)? (led|uhd|qled|oled|smart))\b/i, not: /\b(mount|bracket|stand|remote|box|stick|cable|cover)\b/i },
   { slug: "mobile-phones", scope: "home", test: /\b(mobile phones?|smartphones?|android phones?|feature phones?|featured phones?|iphones? \d+|(infinix|tecno|itel|vivo|oppo|realme|redmi|honor|nokia|motorola|samsung galaxy)\b.*\b\d+\s?gb)\b/i, not: /\b(cover|case|charger|cable|holder|protector|tv|tablet|tab|watch|buds|earbuds|power bank)\b/i },
   { slug: "air-conditioners", scope: "home", test: /\b(air conditioners?|split ac|inverter ac|window ac|portable ac|\d(\.\d)? ton)\b/i, not: /\b(stabili[sz]er|stand|bracket|remote|pipe|gas|cleaner|clamp)\b/i },

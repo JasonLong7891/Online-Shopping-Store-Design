@@ -8,6 +8,7 @@
  * "case fans" never end up next to ceiling fans.
  *   brandFromName  the shop puts its own name in Shopify's "vendor" field, so read the brand from the title
  *   useTags        the shop files products under tags (e.g. "LED TV") instead of a product type
+ *   brand          a brand's own store: every product is this brand
  *
  * Checked in December 2026 and not included, and why:
  *  - Daraz: robots.txt disallows automated access to its catalogue.
@@ -19,6 +20,9 @@
  *  - PriceOye, Shophive, Telemart, HomeShopping, iShopping, Tejar, Naheed, Metro, Carrefour, Dawlance,
  *    Orient, Haier, Samsung, TCL: custom or Magento sites with no open product feed.
  *  - JunaidTech, Wali's Tech, Gamerz (other Dhoondlai vendors): no open product feed / site offline.
+ *  - MobileGeeks: its phone pages are spec sheets with no price and no stock.
+ *  - Intag Laptops, NN Laptops: mostly imported used laptops.
+ *  - Paklap, Mega, BnW Collections, W11Stop: custom sites with no open product feed.
  */
 export interface WebSource {
   id: string;
@@ -28,6 +32,7 @@ export interface WebSource {
   scope: "pc" | "home" | "all";
   brandFromName?: boolean;
   useTags?: boolean;
+  brand?: string;
 }
 
 export const WEB_SOURCES: WebSource[] = [
@@ -40,8 +45,13 @@ export const WEB_SOURCES: WebSource[] = [
   { id: "alfatah", name: "Al-Fatah Electronics", kind: "shopify", base: "https://alfatah.com.pk", scope: "home" },
   { id: "friendshome", name: "Friends Home", kind: "shopify", base: "https://friendshome.pk", scope: "home", useTags: true },
   { id: "powerhouse", name: "Powerhouse Express", kind: "shopify", base: "https://powerhouseexpress.com.pk", scope: "home" },
+  // Phones (PTA approved, official warranty), TVs and home appliances: about 2,400 products
+  { id: "mabdullah", name: "M Abdullah Electronics", kind: "shopify", base: "https://www.mabdullah.pk", scope: "home" },
   // Brand stores
   { id: "elite", name: "E-Lite Appliances", kind: "shopify", base: "https://e-lite.com.pk", scope: "home", useTags: true },
   { id: "gfc", name: "GFC Fans", kind: "shopify", base: "https://gfcfans.com", scope: "home" },
   { id: "royal", name: "Royal Fans", kind: "shopify", base: "https://royalfans.com", scope: "home", useTags: true },
+  // Audio brand stores: earbuds, headphones, neckbands, speakers and soundbars
+  { id: "audionic", name: "Audionic", kind: "shopify", base: "https://audionic.co", scope: "home", brand: "Audionic" },
+  { id: "zero", name: "Zero Lifestyle", kind: "shopify", base: "https://zerolifestyle.co", scope: "home", brand: "Zero" },
 ];

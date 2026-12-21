@@ -18,7 +18,8 @@
     "products": "tsx src/add-products.ts",
     "import-web": "tsx src/import-web.ts",
     "test": "vitest run",
-    "images": "tsx src/download-images.ts"
+    "images": "tsx src/download-images.ts",
+    "counts": "tsx src/count-products.ts"
   },
   "dependencies": {
     "@store/core": "workspace:*",

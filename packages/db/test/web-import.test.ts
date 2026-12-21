@@ -81,6 +81,20 @@ describe("Shopify feed", () => {
     expect(items[0].source).toBe("https://home.example/products/haier-hsu-13hfc-triple-series-1-0-ton-inverter-air-conditioner");
     expect(skipped).toEqual({ "out of stock": 1, "not a category we sell": 2 });
   });
+  it("sorts a phone shop and an audio brand store", () => {
+    const phones = parseShopify({ products: [
+      p("Xiaomi Redmi 17 4GB RAM 128GB Storage", "Xiaomi", "Mobile Phones", "62999.00"),
+      p("Samsung Galaxy A17 6GB RAM 128GB", "Samsung", "Mobile Phones", "49999.00"),
+    ] }, { ...shop, id: "mabdullah" }).items;
+    expect(phones.map((i) => [i.category, i.brand])).toEqual([["mobile-phones", "Xiaomi"], ["mobile-phones", "Samsung"]]);
+    const audio = parseShopify({ products: [
+      p("Trance Infinity Hybrid ANC Headphones", "Audionic Store", "BT HEADPHONE", "7999.00"),
+      p("Airbud 550 Slide", "Audionic Store", "TWS", "4999.00"),
+      p("Business KLIP-ON 7", "Audionic Store", "Neckband", "2999.00"),
+      p("Power Bank 20000mAh", "Audionic Store", "Power Bank", "3999.00"),
+    ] }, { ...shop, id: "audionic", brand: "Audionic" }).items;
+    expect(audio.map((i) => [i.category, i.brand])).toEqual([["audio", "Audionic"], ["audio", "Audionic"], ["audio", "Audionic"]]);
+  });
   it("skips used stock flagged only in tags", () => {
     expect(parseShopify({ products: [p("Gree 1.5 Ton Inverter AC", "Gree", "Air Conditioner", "150000", true, ["Used", "Gree"])] }, shop).items).toHaveLength(0);
   });

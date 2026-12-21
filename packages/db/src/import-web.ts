@@ -23,6 +23,7 @@ import { WEB_SOURCES, type WebSource } from "./web-sources";
 import { parseShopify, parseWoo, robotsAllows, shopifyFeedPath, USER_AGENT, wooFeedPath, type ParsedFeed, type SkipReason } from "./web-import-lib";
 import { webProductRow, webSku, type WebItem } from "./web-utils";
 import { addOpeningStock, ensureCategories, existingSkus } from "./catalog-db";
+import { printCategoryCounts } from "./category-counts";
 
 // ---------------------------------------------------------------- options
 
@@ -182,6 +183,8 @@ async function main() {
     }
     console.log(`Updated the price of ${changed} earlier-imported products.`);
   }
+  console.log("\nProducts in your shop now:");
+  await printCategoryCounts();
   process.exit(0);
 }
 
