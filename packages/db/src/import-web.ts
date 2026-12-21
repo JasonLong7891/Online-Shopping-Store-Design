@@ -8,6 +8,7 @@
  *   pnpm db:import-web --dry-run            fetch and show what would be added, change nothing
  *   pnpm db:import-web --save web.json      also save what was fetched; --from web.json imports it offline
  *   pnpm db:import-web --update-prices      refresh prices of products added by earlier imports
+ *   pnpm db:import-web --fix-categories     move products added by earlier imports to the category the current rules give
  *   pnpm db:import-web --per-category 50    cap how many new products each category gets
  *   pnpm db:import-web --no-stock           add products without opening stock (shown as out of stock)
  *   pnpm db:import-web --sources-file my-shops.json   read the shop list from a JSON file instead of web-sources.ts
@@ -36,6 +37,7 @@ const OPTS = {
   save: opt("save"),
   from: opt("from"),
   updatePrices: flag("update-prices"),
+  fixCategories: flag("fix-categories"),
   perCategory: opt("per-category") ? Number(opt("per-category")) : Infinity,
   maxPages: opt("max-pages") ? Number(opt("max-pages")) : 60,
   delayMs: opt("delay") ? Number(opt("delay")) : 1500,
@@ -183,6 +185,29 @@ async function main() {
     }
     console.log(`Updated the price of ${changed} earlier-imported products.`);
   }
+  if (OPTS.fixCategories) {
+    // Earlier versions of the category rules filed some products in the wrong place (laptops under SSDs, for
+    // one). Re-sort every product an earlier import added, using what the shops list today.
+    const idToSlug = new Map([...catIds!].map(([slug, id]) => [id, slug]));
+    const moved = new Map<string, number>();
+    const known = [...bySku.keys()].filter((sku) => have.has(sku));
+    for (let i = 0; i < known.length; i += 500) {
+      const rows = await db.select({ id: t.products.id, sku: t.products.sku, categoryId: t.products.categoryId }).from(t.products)
+        .where(and(inArray(t.products.sku, known.slice(i, i + 500)), like(t.products.sku, "W-%")));
+      for (const r of rows) {
+        const want = bySku.get(r.sku)!.category;
+        const from = idToSlug.get(r.categoryId);
+        if (!from || from === want || !catIds!.has(want)) continue;
+        await db.update(t.products).set({ categoryId: catIds!.get(want)! }).where(eq(t.products.id, r.id));
+        const key = `${from} -> ${want}`;
+        moved.set(key, (moved.get(key) ?? 0) + 1);
+      }
+    }
+    const total = [...moved.values()].reduce((a, b) => a + b, 0);
+    console.log(`\nMoved ${total} earlier-imported products to the right category${total ? ":" : "."}`);
+    for (const [k, n] of [...moved].sort((a, b) => b[1] - a[1])) console.log(`  ${k.padEnd(36)} ${n}`);
+  }
+
   console.log("\nProducts in your shop now:");
   await printCategoryCounts();
   process.exit(0);

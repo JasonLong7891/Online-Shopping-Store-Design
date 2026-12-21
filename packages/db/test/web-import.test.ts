@@ -100,6 +100,19 @@ describe("Shopify feed", () => {
   });
 });
 
+describe("laptops vs laptop accessories", () => {
+  it("keeps laptops whose title lists RAM and SSD, and drops accessories", () => {
+    const c = (name: string, scope: "pc" | "home" = "pc", productType: string | null = null) => categorize({ name, productType }, scope);
+    expect(c("HP 15-fd0xxx Core i5 13th Gen 8GB RAM 512GB SSD 15.6\" FHD Laptop", "home", "Laptops")).toBe("laptops");
+    expect(c("Lenovo IdeaPad Slim 3 Laptop 8GB RAM 256GB SSD", "home")).toBe("laptops");
+    expect(c("Dell Inspiron 15 3520 Laptop 8GB RAM 512GB SSD")).toBe("laptops");
+    expect(c("ASUS TUF Gaming F15 Laptop (Backlit Keyboard) 16GB RAM")).toBe("laptops");
+    expect(c("Samsung 990 EVO 1TB NVMe SSD for Laptop and Desktop")).toBe("storage");
+    for (const accessory of ["Kingston 8GB DDR4 3200 SODIMM Laptop RAM", "Havit F2056 Laptop Cooling Pad", "Universal Laptop Charger 65W", "Laptop Stand Aluminium Adjustable", "Cooler Master Notebook Cooler U2 Plus"])
+      expect(c(accessory), accessory).not.toBe("laptops");
+  });
+});
+
 describe("names, brands, categories and specs", () => {
   it("cleans retailer titles and gives the same product the same SKU", () => {
     expect(cleanName("Intel Core i5-14400F Processor &#8211; Tray Price in Pakistan")).toBe("Intel Core i5-14400F Processor - Tray");

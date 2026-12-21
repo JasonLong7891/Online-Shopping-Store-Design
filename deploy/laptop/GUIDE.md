@@ -168,7 +168,7 @@ This reads the public product feeds of 13 shops: TechMatched, RB Tech N Games an
 - First see what it would add: `./import-web-products.sh --dry-run` (Windows: `.\import-web-products.ps1 --dry-run`)
 - Then import: `./import-web-products.sh` (Windows: `.\import-web-products.ps1`). It takes a few minutes because it waits between requests. When it finishes it prints how many products each category has.
 - Check the numbers any time: `./count-products.sh` (Windows: `.\count-products.ps1`). It lists every category with its product count and says which are still below the target (25 per category, 50 phones). The total also shows at the top of http://localhost:3000/shop.
-- Optional: `--per-category 40` caps how many new products each category gets, `--source techmatched` reads one shop, and `--update-prices` refreshes prices of products added by earlier imports.
+- Optional: `--per-category 40` caps how many new products each category gets, `--source techmatched` reads one shop, and `--update-prices` refreshes prices of products added by earlier imports, and `--fix-categories` moves products added by earlier imports to the category the current rules give (run it once after updating if laptops showed up under SSD and storage).
 
 Good to know:
 - It reads each shop's robots.txt first and skips a shop that doesn't allow it. Several shops couldn't be included: Daraz and Umar Electronics (their robots.txt rules forbid it, and Umar now shows a bot check), AYS Online, PEL and M&S Electronics (they block automated requests), Japan Electronics and Bismillah Electronics (their logo is on every photo), and PriceOye, Shophive, Telemart, Naheed and others (no open product feed). The full list with reasons is at the top of `packages/db/src/web-sources.ts`.

@@ -101,7 +101,9 @@ export function detectBrand(name: string, vendor?: string | null) {
  * `pc` rules apply to computer shops, `home` rules to appliance shops.
  */
 export const CATEGORY_RULES: { slug: string; scope: "pc" | "home" | "any"; test: RegExp; not?: RegExp }[] = [
-  { slug: "laptops", scope: "any", test: /\b(laptops?|notebooks?|macbook|chromebook)\b/i, not: /\b(bag|sleeve|stand|cooler|cooling pad|charger|adapter|battery|keyboard|ram|memory|so-?dimm|ssd)\b/i },
+  // Laptop titles list their RAM and SSD ("8GB RAM 512GB SSD Laptop"), so an accessory is only one named as such:
+  // "Laptop RAM", "Laptop Bag", "SSD for laptops", "SO-DIMM", a cooling pad or a docking station.
+  { slug: "laptops", scope: "any", test: /\b(laptops?|notebooks?|macbook|chromebook)\b/i, not: /\b(laptops?|notebooks?|macbooks?)[- ](bags?|sleeves?|backpacks?|stands?|cool(ers?|ing)|chargers?|adapters?|batter(y|ies)|keyboards?|ram|memory|ssd|screens?|skins?|tables?|locks?|fans?|desks?|covers?|cases?|lcd|hinges?)\b|\b(bags?|sleeves?|backpacks?|stands?|cooling pads?|chargers?|adapters?|batter(y|ies)|keyboards?|mouse|skins?|ram|ssd|memory|covers?)\b[^|]*\bfor (laptops?|notebooks?|macbooks?)\b|\b(so-?dimm|cooling pad|docking station|notebook paper|spiral notebook)\b/i },
   { slug: "processors", scope: "pc", test: /\b(processors?|cpus?|ryzen [3579]|core i[3579]|core ultra)\b/i, not: /\b(cooler|cooling|fan|thermal paste|motherboard|laptop|pc build|gaming pc|bundle|combo)\b/i },
   { slug: "graphics-cards", scope: "pc", test: /\b(graphics? cards?|gpus?|geforce|radeon rx|rtx \d{4}|gtx \d{3,4}|arc [ab]\d{3})\b/i, not: /\b(holder|bracket|riser|support|laptop|pc build|gaming pc|cable)\b/i },
   { slug: "motherboards", scope: "pc", test: /\b(motherboards?|mainboard|[abhxz]\d{3}m?[- ]?(e|a|m|i|p|pro|plus|gaming|aorus|tuf|max)?\b.*(wifi|ddr[45]|atx|itx))/i, not: /\b(laptop|pc build|gaming pc|bundle|combo)\b/i },
