@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 export { Photo, ProductImage, ProductGallery } from "./product-image";
-export { PRODUCT_MEDIA, CATEGORY_MEDIA, LIFESTYLE, productImages, productEmoji } from "./media";
+export { PRODUCT_MEDIA, CATEGORY_MEDIA, LIFESTYLE, productImages, productEmoji, localPhoto, allStaticMedia } from "./media";
 
 export function cx(...c: (string | false | null | undefined)[]) { return c.filter(Boolean).join(" "); }
 

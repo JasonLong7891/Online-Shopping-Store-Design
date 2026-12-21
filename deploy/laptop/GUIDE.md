@@ -158,6 +158,11 @@ When a new version adds products (for example the Computer parts section, or the
 - Linux: `./add-new-products.sh`
 - Windows: `.\add-new-products.ps1`
 
+### Save product photos in your store (recommended after importing)
+Product photos come from the shops the products were collected from. Your store now downloads each photo once, keeps a copy in its own database and shows it from your own site (addresses starting `/img`). That way photos still show if a shop later blocks other websites from using them, or blocks visitors from abroad. This happens automatically the first time a photo is viewed. To download them all at once and see which ones failed:
+- Linux: `./download-images.sh` (Windows: `.\download-images.ps1`)
+- It ends with a list of any website whose photos couldn't be downloaded. Those products show their category icon. Run it again later with `--retry`.
+
 ### Pull every product from other shops (web importer)
 This reads the public product feeds of 10 shops: TechMatched, RB Tech N Games and BuyersPK for computer parts; Surmawala, Al-Fatah Electronics, Friends Home and Powerhouse Express for TVs, phones and appliances; and the E-Lite, GFC Fans and Royal Fans brand stores. Together they list thousands of products, from graphics cards and SSDs to LED TVs, phones, fridges, washing machines, ACs, air fryers, irons and fans. It adds the new products to your store with their photo, price and opening stock. It skips used, refurbished and open-box items, bundles and prebuilt PCs, out-of-stock items, and anything that isn't one of your categories.
 - First see what it would add: `./import-web-products.sh --dry-run` (Windows: `.\import-web-products.ps1 --dry-run`)

@@ -362,8 +362,39 @@ export const LIFESTYLE = {
 
 const isUrl = (s?: string | null) => !!s && (s.startsWith("http://") || s.startsWith("https://") || s.startsWith("/"));
 
-/** All photos for a product. A URL stored in the product's `image` column comes first. */
+/** Short stable hash, so a product's photo address changes when its photo URL changes (fresh browser cache). */
+function tag(s: string) {
+  let h = 5381;
+  for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
+  return h.toString(36);
+}
+
+/**
+ * Address the browser should load a photo from: photos from other websites go through the store's own
+ * /img route, which keeps a copy in the database (works even when the original site blocks hotlinking).
+ */
+export function localPhoto(src: string): string;
+export function localPhoto(src?: string | null): string | null | undefined;
+export function localPhoto(src?: string | null) {
+  return src && /^https?:\/\//i.test(src) ? `/img?u=${encodeURIComponent(src)}` : src;
+}
+
+/** Every photo URL built into the catalogue (product galleries, category tiles, banners). */
+export function allStaticMedia(): Set<string> {
+  return new Set([
+    ...Object.values(PRODUCT_MEDIA).flatMap((m) => m.images),
+    ...Object.values(CATEGORY_MEDIA),
+    ...Object.values(LIFESTYLE),
+  ]);
+}
+
+/**
+ * All photos for a product. Products collected from other shops (SKU "W-...") ask the store for their photo
+ * by SKU: it serves the saved copy, and finds one on the product's shop page if the product has none.
+ * Otherwise a URL stored in the product's `image` column comes first.
+ */
 export function productImages(p: { sku?: string | null; image?: string | null }): string[] {
+  if (p.sku?.startsWith("W-")) return [`/img?sku=${encodeURIComponent(p.sku)}&v=${tag(p.image ?? "")}`];
   const own = isUrl(p.image) ? [p.image as string] : [];
   const media = p.sku ? PRODUCT_MEDIA[p.sku]?.images ?? [] : [];
   return [...own, ...media];

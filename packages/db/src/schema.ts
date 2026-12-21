@@ -4,7 +4,7 @@
  * Every table holding store-specific data carries store_id, so adding store #2..#N needs no code change.
  */
 import { sql } from "drizzle-orm";
-import {
+import { customType,
   pgTable, pgEnum, serial, integer, text, varchar, boolean, timestamp, date, jsonb,
   primaryKey, uniqueIndex, index, check, pgSequence,
 } from "drizzle-orm/pg-core";
@@ -333,4 +333,23 @@ export const auditLog = pgTable("audit_log", {
 export const settings = pgTable("settings", {
   key: text("key").primaryKey(),
   value: jsonb("value").notNull(),
+});
+
+/** Raw bytes column (Postgres bytea). */
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => "bytea" });
+
+/**
+ * Product photos downloaded from the shops they came from and served by the store itself (/img), so they
+ * show even when the original site blocks hotlinking or visitors from abroad. Keyed by the original URL.
+ * A row without bytes records a failed download (retried after a day). Keys starting "page:" record that
+ * no photo could be found on a product's shop page.
+ */
+export const media = pgTable("media", {
+  url: text("url").primaryKey(),
+  contentType: text("content_type"),
+  bytes: bytea("bytes"),
+  size: integer("size").notNull().default(0),
+  status: integer("status").notNull().default(0),
+  error: text("error"),
+  fetchedAt: timestamp("fetched_at", { withTimezone: true }).notNull().defaultNow(),
 });

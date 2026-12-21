@@ -2,6 +2,8 @@ import { describe, it, expect } from "vitest";
 import { parseShopify, parseWoo, robotsAllows, shopifyImage } from "../src/web-import-lib";
 import { categorize, cleanName, deriveSpecs, detectBrand, isExcluded, webSku } from "../src/web-utils";
 import type { WebSource } from "../src/web-sources";
+import { allowedUrl } from "../src/media";
+import { allStaticMedia, localPhoto, productImages } from "@store/ui/media";
 
 const woo: WebSource = { id: "tm", name: "TM", kind: "woocommerce", base: "https://pc.example", scope: "pc" };
 const shop: WebSource = { id: "ph", name: "PH", kind: "shopify", base: "https://home.example", scope: "home" };
@@ -146,5 +148,22 @@ describe("appliance shops from the December 2026 list", () => {
     expect(deriveSpecs("Tecno Spark 50 - 128GB - 6GB RAM", "mobile-phones")).toEqual({ RAM: "6 GB", Storage: "128 GB" });
     expect(deriveSpecs("Dawlance 91999 Acce Pro Inverter Refrigerator | 20 Cu Ft | Direct Cool | Double Door", "refrigerators")).toMatchObject({ Capacity: "20 cu ft", Type: "Double door", Inverter: "Yes" });
     expect(deriveSpecs("LG F2Y1VYP6J 9 kg Front Load Washing Machine (Inverter DD, Steam)", "washing-machines")).toEqual({ Capacity: "9 kg", Type: "Front load automatic", Inverter: "Yes" });
+  });
+});
+
+describe("photos saved in the store", () => {
+  it("only downloads from public web addresses", () => {
+    expect(allowedUrl("https://techmatched.pk/wp-content/uploads/2024/01/Ryzen-5-7500F.png")).toBe(true);
+    for (const bad of ["http://localhost:3000/x.png", "http://127.0.0.1/x", "http://192.168.1.5/x", "http://10.0.0.2/x", "http://db:5432/", "file:///etc/passwd", "ftp://x.com/a", "not a url"]) {
+      expect(allowedUrl(bad), bad).toBe(false);
+    }
+  });
+  it("sends photos from other websites through the store's /img route", () => {
+    expect(localPhoto("https://cdn.shopify.com/a.png?v=1")).toBe("/img?u=https%3A%2F%2Fcdn.shopify.com%2Fa.png%3Fv%3D1");
+    expect(localPhoto("/icon.svg")).toBe("/icon.svg");
+    expect(productImages({ sku: "W-1x9k2p0", image: "https://x.pk/a.png" })[0]).toMatch(/^\/img\?sku=W-1x9k2p0&v=/);
+    expect(productImages({ sku: "W-1x9k2p0", image: "https://x.pk/a.png" })[0]).not.toBe(productImages({ sku: "W-1x9k2p0", image: "https://x.pk/b.png" })[0]);
+    expect(productImages({ sku: "P001", image: "📺" }).length).toBeGreaterThan(0);
+    expect(allStaticMedia().size).toBeGreaterThan(50);
   });
 });

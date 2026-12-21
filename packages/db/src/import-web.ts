@@ -164,6 +164,7 @@ async function main() {
     stockRows += await addOpeningStock(inserted, "Web catalogue import", OPTS.stock);
   }
   console.log(`\nAdded ${added} products${OPTS.stock === 0 ? " without stock" : ` with opening stock (${stockRows} store rows)`}.`);
+  if (added) console.log("Their photos are saved in your store the first time each one is viewed. To save them all now: download-images.sh (pnpm db:images).");
 
   if (OPTS.updatePrices) {
     let changed = 0;

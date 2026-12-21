@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { productEmoji, productImages } from "./media";
+import { localPhoto, productEmoji, productImages } from "./media";
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
@@ -8,7 +8,8 @@ const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).jo
  * <img> that swaps to `fallback` when the photo cannot load (offline, source moved).
  * Also catches failures that happen before React hydrates, which onError alone misses.
  */
-export function Photo({ src, alt, className, fallback = null, eager }: { src?: string | null; alt: string; className?: string; fallback?: ReactNode; eager?: boolean }) {
+export function Photo({ src: original, alt, className, fallback = null, eager }: { src?: string | null; alt: string; className?: string; fallback?: ReactNode; eager?: boolean }) {
+  const src = localPhoto(original);
   const ref = useRef<HTMLImageElement>(null);
   const [failed, setFailed] = useState<string | null>(null);
   useEffect(() => {

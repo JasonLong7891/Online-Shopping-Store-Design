@@ -9,6 +9,7 @@
     "db:seed": "pnpm --filter @store/db seed",
     "db:products": "pnpm --filter @store/db products",
     "db:import-web": "pnpm --filter @store/db import-web",
+    "db:images": "pnpm --filter @store/db images",
     "test": "pnpm --filter @store/core --filter @store/db test",
     "typecheck": "pnpm -r typecheck"
   }

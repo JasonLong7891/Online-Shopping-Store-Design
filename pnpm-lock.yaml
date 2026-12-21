@@ -151,6 +151,9 @@ importers:
       '@store/core':
         specifier: workspace:*
         version: link:../core
+      '@store/ui':
+        specifier: workspace:*
+        version: link:../ui
       drizzle-orm:
         specifier: ^0.45.4
         version: 0.45.4(postgres@3.4.11)
