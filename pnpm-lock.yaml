@@ -127,55 +127,6 @@ importers:
         specifier: ^5.9.3
         version: 5.9.3
 
-  apps/solar:
-    dependencies:
-      '@store/core':
-        specifier: workspace:*
-        version: link:../../packages/core
-      '@store/db':
-        specifier: workspace:*
-        version: link:../../packages/db
-      '@store/ui':
-        specifier: workspace:*
-        version: link:../../packages/ui
-      lucide-react:
-        specifier: ^1.94.0
-        version: 1.94.0(@types/react@19.3.4)(react@19.3.1)
-      next:
-        specifier: 16.5.1
-        version: 16.5.1(@types/node@22.20.8)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: ^19.3.1
-        version: 19.3.1
-      react-dom:
-        specifier: ^19.3.1
-        version: 19.3.1(react@19.3.1)
-      server-only:
-        specifier: ^0.0.1
-        version: 0.0.1
-    devDependencies:
-      '@tailwindcss/postcss':
-        specifier: ^4.3.5
-        version: 4.3.5
-      '@types/node':
-        specifier: ^22
-        version: 22.20.8
-      '@types/react':
-        specifier: ^19
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: ^19
-        version: 19.3.0(@types/react@19.3.4)
-      drizzle-orm:
-        specifier: ^0.45.4
-        version: 0.45.4(postgres@3.4.11)
-      tailwindcss:
-        specifier: ^4.3.5
-        version: 4.3.5
-      typescript:
-        specifier: ^5.9.3
-        version: 5.9.3
-
   packages/core:
     dependencies:
       jose:

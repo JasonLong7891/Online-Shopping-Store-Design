@@ -41,15 +41,6 @@ services:
     ports: ["3001:3000"]
     depends_on: { migrate: { condition: service_completed_successfully } }
 
-  # Solar design site: appliance calculator, quotes, survey requests and solar news
-  solar:
-    build: { context: ../.., target: runner, args: { APP: solar } }
-    restart: unless-stopped
-    env_file: .env
-    environment: { DATABASE_URL: "postgres://store:${POSTGRES_PASSWORD}@db:5432/store" }
-    ports: ["3002:3000"]
-    depends_on: { migrate: { condition: service_completed_successfully } }
-
   # Resends invoices that did not reach FBR, every 5 minutes
   scheduler:
     image: curlimages/curl:8.11.1
@@ -71,12 +62,6 @@ services:
     restart: unless-stopped
     command: tunnel --no-autoupdate --url http://admin:3000
     depends_on: [admin]
-  tunnel-solar:
-    image: cloudflare/cloudflared:latest
-    profiles: [quick]
-    restart: unless-stopped
-    command: tunnel --no-autoupdate --url http://solar:3000
-    depends_on: [solar]
 
   # --- Option B: permanent links on your domain (token from the Cloudflare dashboard) ---
   tunnel:
@@ -85,7 +70,7 @@ services:
     restart: unless-stopped
     command: tunnel --no-autoupdate run
     environment: { TUNNEL_TOKEN: "${TUNNEL_TOKEN:-}" }
-    depends_on: [shop, admin, solar]
+    depends_on: [shop, admin]
 
 volumes:
   dbdata: {}

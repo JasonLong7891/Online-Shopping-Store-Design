@@ -142,9 +142,9 @@ The first build takes 5 to 15 minutes. Then check:
 ```bash
 docker compose ps
 ```
-`db`, `shop`, `admin`, `solar` and `scheduler` should be **running**, and `migrate` should show **exited (0)**.
+`db`, `shop`, `admin` and `scheduler` should be **running**, and `migrate` should show **exited (0)**.
 
-On the laptop itself, open http://localhost:3000 for the shop, http://localhost:3001 for the admin and http://localhost:3002 for the solar design site.
+On the laptop itself, open http://localhost:3000 for the shop and http://localhost:3001 for the admin.
 
 ## 5. Load the sample data (for testing)
 This creates 3 sample stores, 4 months of history and the test logins. It **wipes** the database, so use it only now, before real use.
@@ -176,20 +176,10 @@ Good to know:
 - Photos load from those shops' websites. Before going live, use your own photos or check you're allowed to use theirs.
 - To add another shop, edit `packages/db/src/web-sources.ts`. Any WooCommerce or Shopify shop works.
 
-## 5S. Solar design site (localhost:3002)
-A separate website for home solar, in the same style as the shop. Customers:
-- add their appliances (or the units on their bill) at **/design** and get a system size in kW, with panel count, inverter, battery, roof space and monthly savings;
-- open **/quote** for a full price list: panels, inverter and battery from your store when they're in stock, plus structure, cabling and protection, installation, transport and net billing paperwork. A **Buy the equipment in our store** button puts those products in the shop's cart;
-- book a free site survey. Requests appear in the admin under **Customers → Solar requests**, where you can call the customer, open their exact quote, set a status and keep notes;
-- read **News & guides** at /blog: net billing, NEPRA and budget decisions, government schemes, imports, prices and new inverters, each with links to its sources.
+## 5S. Solar design site
+The solar design site (appliance calculator, quotes, site-survey requests and solar news) is its own project in the **solar-design-pakistan** repo, with its own README. Run it from that folder with `docker compose up -d --build`; it opens on http://localhost:3002, which is where the shop's **Solar design** link points. If you give it a domain, set `SOLAR_URL=https://solar.yourstore.pk` in this `.env` so the shop links there.
 
-To fill the store's new **Solar** department (solar panels, solar inverters, solar batteries), run the web importer once (`./import-web-products.sh`). Until then, quotes use market rates and mark those lines "Estimate".
-
-Things you may want to change:
-- **Market rates** used when a product isn't in stock (price per watt, inverter and battery prices, structure, cabling, labour, transport, net billing): `SOLAR_RATES` in `packages/core/src/solar.ts`. Then `docker compose up -d --build`.
-- **Blog posts**: `apps/solar/content/posts.ts`. Copy a post, give it a new `slug`, put it at the top of the list, then rebuild.
-- **Phone number and service areas** on the site: `apps/solar/components/header.tsx` and `footer.tsx`.
-- **On your own domain**: add a public hostname for `solar` → `solar:3000` (see Option B below), then set `SOLAR_URL=https://solar.yourstore.pk` in `.env` so the shop links to it. The solar site links back to the shop using your `SHOP_URL`.
+The shop's own **Solar** department (solar panels, inverters and batteries) is filled by the web importer, like every other category.
 
 ## 6. Put it online
 ### Option A: quick test links (no account, 2 minutes)
@@ -213,8 +203,7 @@ Then run `./show-links.sh` (Linux) or `.\show-links.ps1` (Windows). It prints tw
    |---|---|---|---|
    | `shop` (or leave empty for the main domain) | yourstore.pk | HTTP | `shop:3000` |
    | `admin` | yourstore.pk | HTTP | `admin:3000` |
-   | `solar` | yourstore.pk | HTTP | `solar:3000` |
-6. In `.env`, set `SHOP_URL=https://shop.yourstore.pk`, `ADMIN_URL=https://admin.yourstore.pk` and `SOLAR_URL=https://solar.yourstore.pk`. Then start the tunnel. If the quick links were running, stop them first with `docker compose --profile quick down`.
+6. In `.env`, set `SHOP_URL=https://shop.yourstore.pk`, `ADMIN_URL=https://admin.yourstore.pk`. Then start the tunnel. If the quick links were running, stop them first with `docker compose --profile quick down`.
    ```bash
    docker compose --profile tunnel up -d
    ```
