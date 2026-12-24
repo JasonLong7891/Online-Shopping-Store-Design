@@ -100,6 +100,21 @@ describe("Shopify feed", () => {
   });
 });
 
+describe("solar products", () => {
+  it("sorts panels, inverters and batteries, and keeps inverter ACs and fridges out", () => {
+    const c = (name: string) => categorize({ name, productType: null }, "home");
+    expect(c("Longi Hi-MO 7 590W Mono Solar Panel")).toBe("solar-panels");
+    expect(c("Jinko Tiger Neo N-Type 585W Bifacial")).toBe("solar-panels");
+    expect(c("Inverex Nitrox 6kW Hybrid Solar Inverter")).toBe("solar-inverters");
+    expect(c("Solis 10kW On-Grid Inverter")).toBe("solar-inverters");
+    expect(c("Pylontech US5000 4.8kWh Lithium Battery")).toBe("solar-batteries");
+    expect(c("Haier 1.5 Ton DC Inverter AC")).toBe("air-conditioners");
+    expect(c("Dawlance Inverter Refrigerator 9178")).toBe("refrigerators");
+    expect(c("Solar Street Light 100W")).toBeNull();
+    expect(c("GFC Solar Fan 56 inch AC/DC")).toBe("fans");
+  });
+});
+
 describe("laptops vs laptop accessories", () => {
   it("keeps laptops whose title lists RAM and SSD, and drops accessories", () => {
     const c = (name: string, scope: "pc" | "home" = "pc", productType: string | null = null) => categorize({ name, productType }, scope);

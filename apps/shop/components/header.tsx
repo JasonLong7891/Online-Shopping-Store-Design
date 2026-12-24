@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeftRight, ArrowRight, BadgeCheck, CalendarCheck, ChevronDown, LayoutGrid, MapPin, Phone, Search, ShoppingCart, Store, User } from "lucide-react";
+import { ArrowLeftRight, ArrowRight, BadgeCheck, CalendarCheck, ChevronDown, LayoutGrid, MapPin, Phone, Search, ShoppingCart, Store, Sun, User } from "lucide-react";
 import { q } from "@store/db";
 import { readCart } from "@/lib/cart";
 import { currentCustomer } from "@/lib/session";
@@ -19,6 +19,10 @@ function SearchForm({ className = "" }: { className?: string }) {
 
 /** Shorter names for the category bar, so the whole bar fits on a laptop screen. */
 const SHORT: Record<string, string> = { televisions: "TVs", "mobile-phones": "Phones", "air-conditioners": "ACs", refrigerators: "Fridges", "small-appliances": "Appliances" };
+/** One line under a department's name in its dropdown. */
+const TAGLINE: Record<string, string> = { "computer-parts": "build or upgrade your PC", solar: "panels, inverters and batteries" };
+/** The solar design site (its own website on port 3002). Set SOLAR_URL when it has a domain. */
+const solarUrl = () => (process.env.SOLAR_URL || "http://localhost:3002").replace(/\/$/, "");
 
 export async function Header() {
   const [cats, counts, cart, me] = await Promise.all([q.listCategories(), q.categoryCounts(), readCart(), currentCustomer()]);
@@ -41,6 +45,9 @@ export async function Header() {
           <Logo />
           <SearchForm className="hidden max-w-xl sm:block" />
           <nav className="ml-auto flex items-center gap-1 text-sm font-medium md:gap-2">
+            <a href={solarUrl()} className="hidden items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-gray-700 transition-colors hover:text-yellow-600 lg:inline-flex">
+              <Sun className="size-4" />Solar design
+            </a>
             <Link href="/compare" className="hidden items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-gray-700 transition-colors hover:text-yellow-600 md:inline-flex">
               <ArrowLeftRight className="size-4" />Compare
             </Link>
@@ -77,8 +84,11 @@ export async function Header() {
                   <div className="mx-auto max-w-7xl px-4 md:px-6">
                     <div className="rounded-b-2xl border border-t-0 border-gray-100 bg-white p-5 shadow-xl shadow-gray-900/5">
                       <div className="mb-4 flex items-center justify-between">
-                        <div><b className="text-gray-900">{c.name}</b><span className="ml-2 text-xs text-gray-500">{total.toLocaleString("en-PK")} products · build or upgrade your PC</span></div>
-                        <Link href={`/shop?category=${c.slug}`} className="inline-flex items-center gap-1 text-xs font-semibold text-yellow-700 hover:text-yellow-800">See all {c.name.toLowerCase()}<ArrowRight className="size-3.5" /></Link>
+                        <div><b className="text-gray-900">{c.name}</b><span className="ml-2 text-xs text-gray-500">{total.toLocaleString("en-PK")} products{TAGLINE[c.slug] ? ` · ${TAGLINE[c.slug]}` : ""}</span></div>
+                        <div className="flex items-center gap-4">
+                          {c.slug === "solar" && <a href={`${solarUrl()}/design`} className="inline-flex items-center gap-1 text-xs font-semibold text-orange-600 hover:text-orange-700"><Sun className="size-3.5" />Design my solar system</a>}
+                          <Link href={`/shop?category=${c.slug}`} className="inline-flex items-center gap-1 text-xs font-semibold text-yellow-700 hover:text-yellow-800">See all {c.name.toLowerCase()}<ArrowRight className="size-3.5" /></Link>
+                        </div>
                       </div>
                       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
                         {sub.map((k) => (
@@ -97,6 +107,7 @@ export async function Header() {
             );
           })}
           <Link href="/compare" className="shrink-0 whitespace-nowrap rounded-md px-3 py-1.5 font-semibold text-yellow-700 transition-colors hover:text-yellow-800 md:hidden">Compare</Link>
+          <a href={solarUrl()} className="shrink-0 whitespace-nowrap rounded-md px-3 py-1.5 font-semibold text-orange-600 transition-colors hover:text-orange-700 lg:hidden">Solar design</a>
           <Link href="/shop?installments=1" className="ml-auto shrink-0 whitespace-nowrap rounded-md px-3 py-1.5 font-semibold text-orange-600 transition-colors hover:text-orange-700">Easy installments →</Link>
         </div>
       </div>

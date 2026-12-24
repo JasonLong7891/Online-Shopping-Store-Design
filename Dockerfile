@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# One Dockerfile for both sites:  docker build --build-arg APP=shop .   or   --build-arg APP=admin
+# One Dockerfile for all sites:  docker build --build-arg APP=shop .   or   APP=admin   or   APP=solar
 FROM node:22-alpine AS base
 RUN corepack enable
 WORKDIR /repo
@@ -8,6 +8,7 @@ FROM base AS deps
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
 COPY apps/shop/package.json apps/shop/
 COPY apps/admin/package.json apps/admin/
+COPY apps/solar/package.json apps/solar/
 COPY packages/core/package.json packages/core/
 COPY packages/db/package.json packages/db/
 COPY packages/ui/package.json packages/ui/

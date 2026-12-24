@@ -117,6 +117,10 @@ export const CATEGORY_RULES: { slug: string; scope: "pc" | "home" | "any"; test:
   { slug: "audio", scope: "any", test: /\b(headphones?|headsets?|earbuds|earphones?|soundbars?|speakers?|home theat(er|re)|tws|true wireless|neckbands?|airbuds?|airdots|airpods|handsfree|bt headphones?)\b/i, not: /\b(stand|hanger|holder|cable|adapter|cover|case)\b/i },
   { slug: "televisions", scope: "home", test: /\b(led tvs?|smart tvs?|google tv|android tv|televisions?|qled|uhd tv|\d{2}["”″]? ?(inch(es)?)? (led|uhd|qled|oled|smart))\b/i, not: /\b(mount|bracket|stand|remote|box|stick|cable|cover)\b/i },
   { slug: "mobile-phones", scope: "home", test: /\b(mobile phones?|smartphones?|android phones?|feature phones?|featured phones?|iphones? \d+|(infinix|tecno|itel|vivo|oppo|realme|redmi|honor|nokia|motorola|samsung galaxy)\b.*\b\d+\s?gb)\b/i, not: /\b(cover|case|charger|cable|holder|protector|tv|tablet|tab|watch|buds|earbuds|power bank)\b/i },
+  // ---- Solar. Checked before ACs and fridges, which are also called "inverter" (a DC inverter AC is not a solar inverter).
+  { slug: "solar-panels", scope: "home", test: /\b(solar panels?|solar modules?|pv modules?|photovoltaic)\b|\b(mono(crystalline)?|n-?type|p-?type|bifacial|topcon|perc)\b.*\b\d{3}\s?w\b|\b\d{3}\s?w\b.*\b(mono(crystalline)?|bifacial|n-?type|topcon)\b/i, not: /\b(lights?|lamps?|street|fans?|chargers?|power banks?|cameras?|bulbs?|garden|torch|generators?|controllers?|inverters?|batter(y|ies)|kits?|system|brush|cleaning|stands?|mounts?|brackets?|cables?|connectors?|mc4|water pump)\b/i },
+  { slug: "solar-inverters", scope: "home", test: /\b(solar|hybrid|on[- ]?grid|off[- ]?grid|grid[- ]?tie|pv|mppt)\b.{0,40}\binverters?\b|\binverters?\b.{0,40}\b(solar|hybrid|on[- ]?grid|off[- ]?grid|grid[- ]?tie|mppt|pv)\b/i, not: /\b(ac|air condition\w*|refrigerators?|fridge|freezer|split|ton|fans?|washing|microwave|compressor|cooler)\b/i },
+  { slug: "solar-batteries", scope: "home", test: /\b(lithium|lifepo4|li-?ion|tubular|deep[- ]cycle|solar)\b.{0,40}\bbatter(y|ies)\b|\bbatter(y|ies)\b.{0,40}\b(lithium|lifepo4|\d+(\.\d+)?\s?kwh|\d{3}\s?ah)\b|\bluna ?2000\b|\bpowerwall\b/i, not: /\b(laptop|phone|mobile|watch|remote|aaa?|power ?bank|car|bike|motorcycle|charger|tester|button|camera|drone|scooter|vacuum|toy|torch|cell phone)\b/i },
   { slug: "air-conditioners", scope: "home", test: /\b(air conditioners?|split ac|inverter ac|window ac|portable ac|\d(\.\d)? ton)\b/i, not: /\b(stabili[sz]er|stand|bracket|remote|pipe|gas|cleaner|clamp)\b/i },
   { slug: "refrigerators", scope: "home", test: /\b(refrigerators?|fridge|freezers?)\b/i, not: /\b(water dispenser|stabili[sz]er|stand|mat)\b/i },
   { slug: "washing-machines", scope: "home", test: /\b(washing machines?|washer|dryer|twin tub|top load|front load)\b/i, not: /\b(cover|stand|pipe|dishwasher)\b/i },
@@ -339,6 +343,9 @@ const WARRANTY: Record<string, [months: number, details: string]> = {
   laptops: [12, "Brand warranty 1 year"],
   audio: [12, "Brand warranty 1 year"],
   "mobile-phones": [12, "Official brand warranty, 1 year"],
+  "solar-panels": [144, "Product warranty 12 years, linear power warranty 25-30 years"],
+  "solar-inverters": [60, "Brand warranty 5 years"],
+  "solar-batteries": [60, "Brand warranty 5 years (or as stated by the brand)"],
 };
 
 const BLURB: Record<string, string> = {
@@ -365,6 +372,9 @@ Object.assign(BLURB, {
   laptops: "Laptop for study, office work and entertainment",
   audio: "Audio for music, movies and calls",
   "mobile-phones": "Smartphone",
+  "solar-panels": "Solar panel for rooftop systems",
+  "solar-inverters": "Solar inverter for home systems",
+  "solar-batteries": "Battery for solar backup during load shedding",
 });
 
 /** Database row for a collected product. Cost is an estimate (85% of the shelf price) until the first purchase. */

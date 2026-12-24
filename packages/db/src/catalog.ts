@@ -20,6 +20,7 @@ export const CATEGORIES: CatalogCategory[] = [
   { name: "Small appliances", slug: "small-appliances", icon: "🔌", sort: 9 },
   { name: "Audio", slug: "audio", icon: "🔊", sort: 10 },
   { name: "Fans", slug: "fans", icon: "💨", sort: 11 },
+  { name: "Solar", slug: "solar", icon: "☀️", sort: 12 },
   // ---- Computer parts
   { name: "Processors", slug: "processors", icon: "🧠", sort: 1, parent: "computer-parts" },
   { name: "Graphics cards", slug: "graphics-cards", icon: "🎮", sort: 2, parent: "computer-parts" },
@@ -31,6 +32,10 @@ export const CATEGORIES: CatalogCategory[] = [
   { name: "CPU coolers", slug: "cpu-coolers", icon: "🧊", sort: 8, parent: "computer-parts" },
   { name: "Monitors", slug: "monitors", icon: "🖥️", sort: 9, parent: "computer-parts" },
   { name: "Keyboards and mice", slug: "keyboards-mice", icon: "⌨️", sort: 10, parent: "computer-parts" },
+  // ---- Solar (the solar design site prices its quotes from these)
+  { name: "Solar panels", slug: "solar-panels", icon: "☀️", sort: 1, parent: "solar" },
+  { name: "Solar inverters", slug: "solar-inverters", icon: "⚡", sort: 2, parent: "solar" },
+  { name: "Solar batteries", slug: "solar-batteries", icon: "🔋", sort: 3, parent: "solar" },
 ];
 
 export type CatalogProduct = [

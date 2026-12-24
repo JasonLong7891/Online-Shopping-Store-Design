@@ -353,3 +353,24 @@ export const media = pgTable("media", {
   error: text("error"),
   fetchedAt: timestamp("fetched_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/** Site-survey and installation requests from the solar design site, with the design and quote the customer saw. */
+export const solarRequests = pgTable("solar_requests", {
+  id: serial("id").primaryKey(),
+  createdAt: created(),
+  name: text("name").notNull(),
+  phone: varchar("phone", { length: 32 }).notNull(),
+  email: text("email"),
+  city: text("city").notNull(),
+  address: text("address").notNull().default(""),
+  roofType: text("roof_type").notNull().default(""),
+  preferredDate: date("preferred_date"),
+  message: text("message").notNull().default(""),
+  systemType: text("system_type").notNull().default(""),
+  systemKw: text("system_kw").notNull().default(""),
+  batteryKwh: text("battery_kwh").notNull().default(""),
+  estimate: integer("estimate").notNull().default(0),
+  design: text("design").notNull().default(""), // the encoded design, so the admin can reopen the exact quote
+  status: text("status").notNull().default("new"), // new, contacted, surveyed, quoted, installed, cancelled
+  notes: text("notes").notNull().default(""),
+}, (t) => [index("solar_requests_created_idx").on(t.createdAt)]);

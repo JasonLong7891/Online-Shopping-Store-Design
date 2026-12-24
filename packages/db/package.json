@@ -8,7 +8,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./schema": "./src/schema.ts",
-    "./media": "./src/media.ts"
+    "./media": "./src/media.ts",
+    "./solar": "./src/solar.ts"
   },
   "scripts": {
     "push": "drizzle-kit push --force",
